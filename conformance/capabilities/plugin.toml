@@ -1,0 +1,39 @@
+# Conformance of plugin-api.md 12.2 (capabilities) and of the host functions of later batches,
+# which return `unavailable` once their checks pass. This manifest declares every capability and
+# the contributions the functions check; `denied.toml` declares none.
+id = "conformance-capabilities"
+name = "Conformance: capabilities"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of capabilities and unavailable host functions"
+wasm = "plugin.wasm"
+capabilities = [
+    "notify", "clipboard-read", "clipboard-write", "sessions", "profiles", "profiles-write",
+    "terminal-read", "terminal-write", "terminal-transform", "process", "ssh-exec", "ssh-forward",
+    "serial", "files", "sftp", "network", "http-server", "storage", "background",
+]
+network_hosts = ["example.com"]
+process_programs = ["git"]
+ssh_programs = ["git"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"
+
+[[contributes.status_bar]]
+id = "state"
+text = "Conformance"
+command = "case"
+
+[[contributes.toolbar_buttons]]
+command = "case"
+title = "Conformance"
+
+[[contributes.panels]]
+id = "main"
+title = "Conformance"
+place = "tab"
+
+[[contributes.http_endpoints]]
+id = "api"
+default_port = 17999

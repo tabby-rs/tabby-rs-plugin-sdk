@@ -1,0 +1,12 @@
+id = "hello-http"
+name = "Hello HTTP"
+version = "0.1.0"
+api = "1.0"
+description = "A local HTTP API: list the sessions, show notifications"
+wasm = "plugin.wasm"
+activate = "startup"
+capabilities = ["http-server", "notify"]
+
+[[contributes.http_endpoints]]
+id = "api"
+default_port = 17777

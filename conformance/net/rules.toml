@@ -1,0 +1,13 @@
+# Variant manifest with exact host, *. subdomain, CIDR and explicit localhost.
+id = "conformance-net"
+name = "Conformance: network (rules)"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of network_hosts matching rules"
+wasm = "plugin.wasm"
+capabilities = ["network"]
+network_hosts = ["api.example.test", "*.sub.example.test", "127.0.0.1/32", "10.0.0.0/8", "localhost"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"

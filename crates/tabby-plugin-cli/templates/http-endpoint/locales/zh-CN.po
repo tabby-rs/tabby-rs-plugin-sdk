@@ -1,0 +1,8 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "A local HTTP API: list the sessions, show notifications"
+msgstr "本机 HTTP API：列出会话、显示通知"

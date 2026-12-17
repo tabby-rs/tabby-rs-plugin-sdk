@@ -1,0 +1,429 @@
+package tabby:plugin@1.0.0;
+
+/// Application state.
+interface app {
+    use types.{error};
+
+    record platform-info {
+        /// `windows`, `macos`, `linux`.
+        os: string,
+        arch: string,
+        home: string,
+    }
+
+    record theme-info {
+        dark: bool,
+        /// `#rrggbb`.
+        accent: string,
+    }
+
+    version: func() -> string;
+    platform: func() -> platform-info;
+    /// An application language code (`en-US`, `zh-CN`, ...).
+    language: func() -> string;
+    /// Seconds east of UTC of the local time zone now; the WASI clock is UTC.
+    utc-offset: func() -> s32;
+    /// Whether a window of the application is in the foreground.
+    focused: func() -> bool;
+    theme: func() -> theme-info;
+    /// Capability `background`. Keeps the application running after its last window closes,
+    /// while the user allows it in the plugin's settings.
+    keep-alive: func(on: bool) -> result<_, error>;
+}
+
+/// The plugin's settings and secrets.
+interface config {
+    use types.{error, request-id};
+
+    /// The settings as a JSON object, defaults filled in, secret values left out.
+    get-settings: func() -> string;
+    /// Replaces the settings with a JSON object of TOML-like values (no nulls).
+    set-settings: func(json: string) -> result<_, error>;
+    /// Reads a secret of the plugin; `request-events` gets `secret`. Keys: `[a-z0-9._-]`, at most 64.
+    secret-get: func(key: string) -> result<request-id, error>;
+    /// Writes (some) or deletes (none) a secret of the plugin; `request-events` gets `secret`.
+    secret-set: func(key: string, value: option<string>) -> result<request-id, error>;
+}
+
+/// Commands, menus, status bar, notifications, clipboard, dialogs.
+interface ui {
+    use types.{error, request-id, command-call};
+
+    /// Capability `notify`. At most 5 a second, the others dropped. `on-click` runs a command of
+    /// the plugin with `source = notification`.
+    notify: func(title: string, body: string, on-click: option<command-call>) -> result<_, error>;
+    /// Text of a status bar item of the manifest.
+    set-status-text: func(id: string, text: string) -> result<_, error>;
+    /// Title (none: the manifest's) and enabled state of the toolbar buttons running `command`.
+    set-toolbar-button: func(command: string, title: option<string>, enabled: bool) -> result<_, error>;
+    /// Capability `clipboard-read`; `request-events` gets `clipboard`.
+    clipboard-read: func() -> result<request-id, error>;
+    /// Capability `clipboard-write`.
+    clipboard-write: func(text: string) -> result<_, error>;
+    /// Asks the user for a file and reads it (at most 8 MiB); `request-events` gets `file-opened`.
+    open-file: func() -> result<request-id, error>;
+    /// Asks the user where to write `data` (with `append`, a file to append to);
+    /// `request-events` gets `file-saved`.
+    save-file: func(name: string, data: list<u8>, append: bool) -> result<request-id, error>;
+    /// Opens an http or https URL in the browser; only while handling a user action.
+    open-url: func(url: string) -> result<_, error>;
+}
+
+/// Panels of `contributes.panels`.
+interface panel {
+    use types.{error, panel-instance};
+
+    /// Opens a panel: a new tab for each call, the window's sidebar, or the settings section.
+    open: func(id: string, arg: string) -> result<panel-instance, error>;
+    close: func(instance: panel-instance);
+    /// Asks for `panels.render` again, at most 10 times a second.
+    invalidate: func(instance: panel-instance) -> result<_, error>;
+    /// Title of a panel tab, unless the user renamed it.
+    set-title: func(instance: panel-instance, title: string) -> result<_, error>;
+}
+
+/// Tabs and sessions.
+interface sessions {
+    use types.{error, request-id, session-id, session-info};
+
+    /// Where a session goes.
+    resource place {
+        /// `tab`, `split-right`, `split-left`, `split-bottom`, `split-top`, `background`.
+        constructor(kind: string);
+        /// The session to split or to open the tab next to; the focused one by default.
+        next-to: func(session: session-id);
+        /// Share of the new pane, 0.1–0.9.
+        ratio: func(ratio: f32);
+    }
+
+    /// What `open` opens and how.
+    resource open-options {
+        profile: static func(id: string) -> open-options;
+        /// `user@host:port`.
+        quick-connect: static func(address: string) -> open-options;
+        /// The default local shell, or a local profile.
+        local-shell: static func(profile: option<string>) -> open-options;
+        /// A new shell on the host of a session (SSH: a new channel of its connection).
+        shell-on: static func(session: session-id) -> open-options;
+        /// A session type of the plugin, with its options as JSON.
+        session-type: static func(type-id: string, options: string) -> open-options;
+        /// A tab next to the focused session by default.
+        place: func(place: place);
+        /// False: open without moving the keyboard focus. True by default.
+        activate: func(on: bool);
+        /// The working folder; over SSH entered with `cd` once the shell integration is ready.
+        cwd: func(path: string);
+    }
+
+    %list: func() -> list<session-info>;
+    get: func(id: session-id) -> result<session-info, error>;
+    /// Capability `sessions`; `request-events` gets `open-result`.
+    open: func(options: open-options) -> result<request-id, error>;
+    /// Capability `sessions`. Shows the session and moves the keyboard focus to it.
+    focus: func(id: session-id) -> result<_, error>;
+    /// Capability `sessions`. Selects the session's tab in its window without raising the window
+    /// or moving the keyboard focus.
+    show: func(id: session-id) -> result<_, error>;
+    /// Capability `sessions`. Moves a session, a background one into a tab or split.
+    move-to: func(id: session-id, place: place) -> result<_, error>;
+    /// Capability `sessions`.
+    rename: func(id: session-id, title: string) -> result<_, error>;
+    /// Capability `sessions`.
+    reconnect: func(id: session-id) -> result<_, error>;
+    /// Capability `sessions`.
+    close: func(id: session-id) -> result<_, error>;
+    /// Capability `sessions`; `request-events` gets `open-result`.
+    reopen-closed: func() -> result<request-id, error>;
+    /// Capability `sessions`; `request-events` gets `profile-picked`.
+    pick-profile: func() -> result<request-id, error>;
+    /// Capability `sessions`. The tab's attention mark; cleared when the user focuses it.
+    set-attention: func(id: session-id, on: bool) -> result<_, error>;
+    /// Capability `sessions`. A color scheme for this session only; none restores the profile's.
+    set-color-scheme: func(id: session-id, scheme: option<string>) -> result<_, error>;
+}
+
+/// Reading, writing and running commands in terminals.
+interface terminal {
+    use types.{error, request-id, session-id, direction};
+
+    record lines {
+        /// Absolute line numbers: counted from the start of the session, not renumbered when the
+        /// scrollback drops its oldest lines.
+        first: u64,
+        last: u64,
+        /// The oldest line still readable.
+        oldest: u64,
+        text: list<string>,
+    }
+
+    record term-size {
+        columns: u32,
+        rows: u32,
+        scrollback: u32,
+        alternate-screen: bool,
+        cursor-line: u64,
+        cursor-column: u32,
+    }
+
+    record command-record {
+        id: u64,
+        command: string,
+        cwd: option<string>,
+        exit: option<s32>,
+        started-ms: u64,
+        finished-ms: option<u64>,
+        output-first: u64,
+        output-last: option<u64>,
+        /// The plugin that ran it with `run`; none when the user did.
+        by: option<string>,
+    }
+
+    record job-chunk {
+        text: string,
+        /// The offset to read from next.
+        next: u64,
+        /// Output before this offset was dropped.
+        dropped-before: u64,
+    }
+
+    /// Capability `terminal-read`. Plain text lines; without `first` the last `count`.
+    read: func(id: session-id, first: option<u64>, count: u32) -> result<lines, error>;
+    /// Capability `terminal-read`.
+    selection: func(id: session-id) -> result<option<string>, error>;
+    size: func(id: session-id) -> result<term-size, error>;
+    /// Capability `terminal-read`. Starts or stops copying the session's output to
+    /// `terminal-events`.
+    observe: func(id: session-id, on: bool) -> result<_, error>;
+    /// Capability `terminal-write`. Input, as typed, with source `plugin`.
+    write: func(id: session-id, data: list<u8>) -> result<_, error>;
+    /// Capability `terminal-read`. The last `count` commands of the shell integration, oldest first.
+    commands: func(id: session-id, count: u32) -> result<list<command-record>, error>;
+    /// Capability `terminal-write`. Injects the shell integration into the running shell.
+    integrate: func(id: session-id) -> result<_, error>;
+    /// Capability `terminal-write`. Runs a command line in the session's shell when it is `ready`;
+    /// returns the job. Errors: `busy`, `full-screen`, `no-shell-integration`,
+    /// `multiline-unsupported`, `closed`.
+    run: func(id: session-id, command: string) -> result<request-id, error>;
+    /// Capability `terminal-write`. The job's output from `offset`, at most `max` bytes.
+    job-read: func(job: request-id, offset: u64, max: u32) -> result<job-chunk, error>;
+    /// Frees the output the host keeps for a finished job.
+    job-release: func(job: request-id);
+    /// Capability `terminal-write`. Sends Ctrl+C once to a running job of the plugin.
+    cancel: func(job: request-id) -> result<_, error>;
+    /// Capability `terminal-transform`. Sends data from the plugin's middleware stage.
+    emit: func(id: session-id, direction: direction, data: list<u8>) -> result<_, error>;
+}
+
+/// Profiles and groups, as JSON of the API's profile schema.
+interface profiles {
+    use types.{error};
+
+    variant profile-change {
+        /// A JSON merge patch onto the profile or group with its `id`; creates one without an id
+        /// or with an unknown one.
+        upsert(string),
+        remove(string),
+    }
+
+    /// Capability `profiles`. Profiles and groups, without secret fields.
+    %list: func() -> result<string, error>;
+    /// Capability `profiles`.
+    get: func(id: string) -> result<string, error>;
+    /// Capability `profiles-write`. Applies the changes in one write; none when one is invalid.
+    /// Returns the id of each.
+    apply: func(changes: list<profile-change>) -> result<list<string>, error>;
+    /// Capability `profiles-write`. Asks the host to call `profile-provider.list` again.
+    provider-changed: func() -> result<_, error>;
+}
+
+/// The terminals of the plugin's session types.
+interface session-out {
+    use types.{error, session-id};
+
+    /// `full` while 8 MiB the terminal has not read are waiting; `request-events` gets
+    /// `session-writable` once there is room, or `session-output-closed` if it ends.
+    /// A single block above 8 MiB is `invalid`, not `full`.
+    output: func(session: session-id, data: list<u8>) -> result<_, error>;
+    set-title: func(session: session-id, title: string) -> result<_, error>;
+    /// Ends the session; the terminal shows `message`.
+    end: func(session: session-id, message: option<string>);
+    /// Options given to `open` when the session is restored or reconnected.
+    set-restore: func(session: session-id, options: string) -> result<_, error>;
+}
+
+/// Local processes.
+interface process {
+    use types.{error, session-id, stream-id};
+
+    /// What a process runs.
+    resource process-spec {
+        /// A name of `process_programs` (local) or `ssh_programs` (SSH).
+        constructor(program: string);
+        args: func(args: list<string>);
+        /// Local only; not `PATH`, `LD_*`, `DYLD_*`, `PATHEXT`, `COMSPEC`.
+        env: func(name: string, value: string);
+        /// Local only; the home folder by default.
+        cwd: func(path: string);
+        /// Runs it in a pseudo terminal, standard error mixed into the output.
+        pty: func(columns: u32, rows: u32);
+    }
+
+    /// Capability `process`.
+    spawn: func(spec: process-spec) -> result<stream-id, error>;
+    resize: func(%stream: stream-id, columns: u32, rows: u32) -> result<_, error>;
+    /// Joins a stream to a session of the plugin's session types: output to the terminal, input
+    /// and size to the stream; the session ends with the stream.
+    pipe: func(%stream: stream-id, session: session-id) -> result<_, error>;
+}
+
+/// SSH exec and port forwards on connected SSH sessions.
+interface ssh {
+    use types.{error, request-id, session-id, stream-id, forward};
+    use process.{process-spec};
+
+    /// Capability `ssh-exec`.
+    exec: func(session: session-id, spec: process-spec) -> result<stream-id, error>;
+    /// Capability `ssh-forward`. Includes the profile's forwards.
+    forwards: func(session: session-id) -> result<list<forward>, error>;
+    /// Capability `ssh-forward`; `request-events` gets `forward`.
+    forward-add: func(session: session-id, forward: forward) -> result<request-id, error>;
+    /// Capability `ssh-forward`.
+    forward-remove: func(session: session-id, forward: forward) -> result<_, error>;
+}
+
+/// Serial ports.
+interface serial {
+    use types.{error, stream-id};
+
+    record port-info {
+        name: string,
+        description: option<string>,
+        usb-vid: option<u16>,
+        usb-pid: option<u16>,
+    }
+
+    record serial-options {
+        baud: u32,
+        data-bits: u8,
+        /// `none`, `odd`, `even`.
+        parity: string,
+        stop-bits: u8,
+        /// `none`, `software`, `hardware`.
+        flow: string,
+    }
+
+    /// Capability `serial`.
+    list-ports: func() -> result<list<port-info>, error>;
+    /// Capability `serial`.
+    open: func(port: string, options: serial-options) -> result<stream-id, error>;
+}
+
+/// Writing to and closing streams.
+interface streams {
+    use types.{error, stream-id};
+
+    /// `full` when the buffer is full; `request-events` gets `stream-writable` once there is room.
+    write: func(%stream: stream-id, data: list<u8>) -> result<_, error>;
+    close-input: func(%stream: stream-id);
+    close: func(%stream: stream-id);
+}
+
+/// Local and SFTP files. Every call returns a request; `request-events` gets
+/// `file` (and `transfer-progress`).
+interface files {
+    use types.{error, request-id, session-id};
+
+    /// Where the files are.
+    resource location {
+        /// Capability `files`.
+        local: static func() -> location;
+        /// Capability `sftp`: the SFTP of a connected SSH session.
+        sftp: static func(session: session-id) -> location;
+    }
+
+    %list: func(at: borrow<location>, path: string) -> result<request-id, error>;
+    stat: func(at: borrow<location>, path: string) -> result<request-id, error>;
+    read: func(at: borrow<location>, path: string, offset: u64, max: u32) -> result<request-id, error>;
+    write: func(at: borrow<location>, path: string, data: list<u8>, append: bool) -> result<request-id, error>;
+    mkdir: func(at: borrow<location>, path: string) -> result<request-id, error>;
+    rename: func(at: borrow<location>, %from: string, to: string) -> result<request-id, error>;
+    remove: func(at: borrow<location>, path: string, recursive: bool) -> result<request-id, error>;
+    transfer: func(%from: borrow<location>, from-path: string, to: borrow<location>, to-path: string) -> result<request-id, error>;
+    cancel: func(request: request-id);
+}
+
+/// HTTP client and TCP.
+interface net {
+    use types.{error, request-id, stream-id};
+
+    resource http-request {
+        /// An http or https URL whose host `network_hosts` allows.
+        constructor(method: string, url: string);
+        header: func(name: string, value: string);
+        body: func(body: list<u8>);
+        /// Total time at most 30 minutes; `idle-ms` between reads.
+        timeout: func(total-ms: u32, idle-ms: u32);
+    }
+
+    /// Capability `network`; `request-events` gets `http-head`, `http-body`, `http-end`.
+    fetch: func(request: http-request) -> result<request-id, error>;
+    cancel: func(request: request-id);
+    /// Capability `network`. A TCP stream, with TLS checked against `host` when `tls`.
+    connect: func(host: string, port: u16, tls: bool) -> result<stream-id, error>;
+}
+
+/// Local HTTP endpoints of `contributes.http_endpoints`; requests arrive at
+/// `server-events`.
+interface http-server {
+    use types.{error, request-id};
+
+    record endpoint-status {
+        listening: bool,
+        addresses: list<string>,
+        port: u16,
+        /// Why it is not listening.
+        error: option<string>,
+    }
+
+    respond: func(request: request-id, status: u16, headers: list<tuple<string, string>>) -> result<_, error>;
+    /// `full` while 1 MiB of the response is waiting; `server-events` gets `http-writable`.
+    body: func(request: request-id, data: list<u8>) -> result<_, error>;
+    finish: func(request: request-id) -> result<_, error>;
+    status: func(endpoint: string) -> result<endpoint-status, error>;
+}
+
+/// Timers.
+interface timers {
+    use types.{error, request-id};
+
+    /// `request-events` gets `timer` after `delay-ms` (at least 10), then every `delay-ms` when
+    /// `repeat`.
+    set: func(delay-ms: u32, repeat: bool) -> result<request-id, error>;
+    clear: func(id: request-id);
+    /// `request-events` gets `timer` on the next turn of the scheduler.
+    yield-now: func() -> request-id;
+}
+
+/// The application log.
+interface log {
+    use types.{log-level};
+
+    write: func(level: log-level, message: string);
+}
+
+/// Subscriptions to the broadcast events.
+interface events {
+    use types.{error};
+
+    /// Kinds declared in the manifest's `events`, e.g. `session-focused`.
+    subscribe: func(kinds: list<string>) -> result<_, error>;
+    unsubscribe: func(kinds: list<string>);
+}
+
+/// Translations of the plugin's `locales/*.po`.
+interface i18n {
+    use types.{message-arg};
+
+    /// ICU MessageFormat; falls back to `en-US.po`, then to `msgid`.
+    translate: func(msgid: string, args: list<tuple<string, message-arg>>, context: option<string>) -> string;
+}

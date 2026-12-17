@@ -1,0 +1,31 @@
+id = "example-data"
+name = "Example Data"
+version = "0.1.0"
+api = "1.0"
+description = "Uses timers, the log, events and the application state"
+wasm = "plugin.wasm"
+events = ["session-focused"]
+
+[[contributes.commands]]
+id = "sleep"
+title = "Sleep for a moment"
+
+[[contributes.commands]]
+id = "ticks"
+title = "Tick three times"
+
+[[contributes.commands]]
+id = "yield"
+title = "Yield to the host"
+
+[[contributes.commands]]
+id = "logs"
+title = "Write a line of every level"
+
+[[contributes.commands]]
+id = "subscribe"
+title = "Subscribe to or unsubscribe from focus events"
+
+[[contributes.commands]]
+id = "info"
+title = "Show the application's state"

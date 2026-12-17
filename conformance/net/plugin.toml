@@ -1,0 +1,13 @@
+# Conformance of HTTP client and network_hosts (plugin-api.md 9.1, 12.2).
+id = "conformance-net"
+name = "Conformance: network"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of net.fetch, net.cancel and network_hosts"
+wasm = "plugin.wasm"
+capabilities = ["network"]
+network_hosts = ["127.0.0.1"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"

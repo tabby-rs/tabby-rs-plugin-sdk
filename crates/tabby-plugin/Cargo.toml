@@ -1,0 +1,21 @@
+[package]
+name = "tabby-plugin"
+description = "The SDK for Tabby RS plugins: typed host API, async executor, exports chosen from the plugin's methods"
+workspace = "../.."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["wasm", "api-bindings"]
+
+[dependencies]
+tabby-plugin-macros.workspace = true
+futures-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+unicode-width.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wit-bindgen.workspace = true

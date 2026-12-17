@@ -1,0 +1,14 @@
+# Conformance of the shell integration, running commands and background sessions
+# (plugin-api.md 4.3, 5.4, 5.5).
+id = "conformance-shell"
+name = "Conformance: shell integration"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of the shell integration, terminal.run and background sessions"
+wasm = "plugin.wasm"
+capabilities = ["sessions", "terminal-read", "terminal-write"]
+events = ["command-started", "command-finished"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"

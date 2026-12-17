@@ -1,0 +1,45 @@
+package tabby:plugin@1.0.0;
+
+/// Everything the host provides.
+world imports {
+    import app;
+    import config;
+    import ui;
+    import panel;
+    import sessions;
+    import terminal;
+    import profiles;
+    import session-out;
+    import process;
+    import ssh;
+    import serial;
+    import streams;
+    import files;
+    import net;
+    import http-server;
+    import timers;
+    import log;
+    import events;
+    import i18n;
+}
+
+/// Every interface. A plugin exports only those it implements; the SDK builds a world with the
+/// exports its manifest needs, and the host looks exports up one by one.
+world plugin {
+    include imports;
+
+    export lifecycle;
+    export commands;
+    export menus;
+    export panels;
+    export output-transform;
+    export input-transform;
+    export profile-provider;
+    export session-types;
+    export config-events;
+    export session-events;
+    export terminal-events;
+    export ssh-events;
+    export request-events;
+    export server-events;
+}

@@ -1,0 +1,148 @@
+package tabby:plugin@1.0.0;
+
+/// Types shared by the interfaces. Extension rules for 1.x: records the host
+/// returns are complete in 1.0, values that grow are strings, options a plugin passes are resources.
+interface types {
+    /// A session (terminal or background session), unique while the application runs.
+    type session-id = u64;
+    /// One counter per plugin shared by every asynchronous request: open, dialogs, clipboard,
+    /// secrets, files, HTTP, jobs, timers.
+    type request-id = u32;
+    /// A process, TCP or serial stream.
+    type stream-id = u32;
+    /// An open panel.
+    type panel-instance = u32;
+
+    /// Why a call failed. `code` is one of `denied`, `not-found`, `invalid`, `busy`, `closed`,
+    /// `full`, `limit`, `locked`, `cancelled`, `unavailable`, `failed`, or a finer code a function
+    /// documents (`full-screen`, `no-shell-integration`, `multiline-unsupported`,
+    /// `channel-refused`); `message` is for people.
+    record error {
+        code: string,
+        message: string,
+    }
+
+    enum log-level {
+        trace,
+        debug,
+        info,
+        warn,
+        error,
+    }
+
+    /// Where a command was run from.
+    record command-context {
+        window: option<u64>,
+        tab: option<u64>,
+        /// The focused terminal of the tab.
+        session: option<session-id>,
+        /// Text selected in that terminal; only with capability `terminal-read`.
+        selection: option<string>,
+        /// `palette`, `hotkey`, `menu`, `toolbar`, `status-bar`, `notification`.
+        source: string,
+    }
+
+    /// The job a plugin runs in a session (`terminal.run`).
+    record job-info {
+        job: request-id,
+        plugin: string,
+        command: string,
+        started-ms: u64,
+    }
+
+    /// A snapshot of a session.
+    record session-info {
+        id: session-id,
+        /// Stable across restarts of the application.
+        key: string,
+        title: string,
+        /// `local`, `ssh`, `telnet`, `serial`, `<plugin id>:<type id>`.
+        kind: string,
+        profile-id: option<string>,
+        profile-name: option<string>,
+        host: option<string>,
+        user: option<string>,
+        /// Reported by the shell integration.
+        os: option<string>,
+        /// Reported with OSC 7.
+        cwd: option<string>,
+        cwd-host: option<string>,
+        /// `ready`, `busy`, `full-screen`, `unknown`.
+        shell: string,
+        job: option<job-info>,
+        connected: bool,
+        focused: bool,
+        visible: bool,
+        /// The plugin owning a background session.
+        background-owner: option<string>,
+        window: option<u64>,
+        tab: option<u64>,
+        columns: u32,
+        rows: u32,
+    }
+
+    /// An argument of `i18n.translate`.
+    variant message-arg {
+        text(string),
+        number(f64),
+    }
+
+    /// Which way `terminal.emit` sends data.
+    enum direction {
+        to-terminal,
+        to-session,
+    }
+
+    /// Which output of a stream data comes from; sockets and serial ports have only `stdout`.
+    enum stream-channel {
+        stdout,
+        stderr,
+    }
+
+    /// How a stream ended.
+    variant stream-end {
+        closed,
+        /// The exit code; none when a signal ended the process.
+        exited(option<s32>),
+        failed(error),
+    }
+
+    /// An SSH port forward.
+    record forward {
+        /// `local`, `remote`, `dynamic`.
+        kind: string,
+        bind-host: string,
+        /// 0 picks a free port; the result has the port bound.
+        bind-port: u16,
+        target-host: string,
+        target-port: u16,
+    }
+
+    /// A file or folder.
+    record file-stat {
+        /// `file`, `dir`, `symlink`, `other`.
+        kind: string,
+        size: u64,
+        modified-ms: option<u64>,
+        permissions: option<u32>,
+    }
+
+    record dir-entry {
+        name: string,
+        stat: file-stat,
+    }
+
+    /// What a `files` request produced.
+    variant file-output {
+        done,
+        stat(file-stat),
+        entries(list<dir-entry>),
+        data(list<u8>),
+    }
+
+    /// A command of the plugin to run, with its JSON arguments.
+    record command-call {
+        command: string,
+        args: string,
+    }
+}

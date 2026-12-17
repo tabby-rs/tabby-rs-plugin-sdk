@@ -1,0 +1,38 @@
+# Conformance of plugin-api.md 1 (package: manifest, full names, activation, lifecycle, crashes)
+# and the limits of 12.4 on calls, memory and waiting events.
+id = "conformance-package"
+name = "Conformance: plugin package"
+version = "1.0.0"
+api = "1.0"
+app = ">=0.2.0"
+description = "Conformance tests of the plugin package"
+authors = ["Tabby RS"]
+license = "MIT"
+repository = "https://github.com/tabby-rs/tabby-rs"
+wasm = "plugin.wasm"
+memory_mib = 16
+events = ["theme-changed"]
+
+[meta]
+categories = ["test"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"
+
+[[contributes.commands]]
+id = "other"
+title = "Another command"
+
+[[contributes.hotkeys]]
+command = "other"
+keys = ["ctrl-alt-o"]
+
+[[contributes.hotkeys]]
+action = "next-tab"
+keys = ["ctrl-alt-n"]
+
+[[contributes.status_bar]]
+id = "state"
+text = "Conformance"
+command = "other"

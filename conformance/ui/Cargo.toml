@@ -1,0 +1,13 @@
+[package]
+name = "conformance-ui"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+tabby-plugin.workspace = true
+tabby-conformance.workspace = true
+serde_json.workspace = true

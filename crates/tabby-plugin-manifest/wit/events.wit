@@ -1,0 +1,246 @@
+package tabby:plugin@1.0.0;
+
+/// Events, one interface per group. Broadcast groups reach plugins that
+/// declare the kinds in the manifest's `events`; request results reach the plugin that asked.
+/// Events added in 1.x go into new interfaces.
+
+interface config-events {
+    variant config-event {
+        settings-changed,
+        profiles-changed,
+        theme-changed,
+        language-changed(string),
+    }
+
+    on-event: func(event: config-event);
+}
+
+interface session-events {
+    use types.{session-id, session-info};
+
+    record resized {
+        session: session-id,
+        columns: u32,
+        rows: u32,
+    }
+
+    variant session-event {
+        opened(session-info),
+        closed(session-id),
+        focused(session-id),
+        blurred(session-id),
+        /// Title, connection, cwd, shell state or job changed.
+        changed(session-info),
+        resized(resized),
+        bell(session-id),
+    }
+
+    on-event: func(event: session-event);
+}
+
+interface terminal-events {
+    use types.{session-id};
+    use terminal.{command-record};
+
+    record output-chunk {
+        /// UTC milliseconds when the host read the data from the session.
+        time-ms: u64,
+        data: list<u8>,
+    }
+
+    record output {
+        session: session-id,
+        chunks: list<output-chunk>,
+    }
+
+    record dropped {
+        session: session-id,
+        bytes: u64,
+    }
+
+    record command-event {
+        session: session-id,
+        command: command-record,
+    }
+
+    variant terminal-event {
+        /// Raw output, before the plugins' middleware.
+        output(output),
+        output-dropped(dropped),
+        command-started(command-event),
+        command-finished(command-event),
+    }
+
+    on-event: func(event: terminal-event);
+}
+
+interface ssh-events {
+    use types.{session-id};
+
+    variant ssh-event {
+        forwards-changed(session-id),
+    }
+
+    on-event: func(event: ssh-event);
+}
+
+interface request-events {
+    use types.{error, request-id, session-id, stream-id, stream-channel, stream-end, forward, file-output};
+
+    variant open-state {
+        opened(session-id),
+        /// The user answers a host key, password or keyboard-interactive prompt in the session.
+        waiting-for-user(session-id),
+        failed(error),
+    }
+
+    record open-result {
+        request: request-id,
+        state: open-state,
+    }
+
+    record profile-picked {
+        request: request-id,
+        /// None when cancelled.
+        profile: option<string>,
+    }
+
+    record opened-file {
+        name: string,
+        data: list<u8>,
+    }
+
+    record file-opened {
+        request: request-id,
+        /// `cancelled` when the user cancelled.
+        %result: result<opened-file, error>,
+    }
+
+    record text-result {
+        request: request-id,
+        %result: result<string, error>,
+    }
+
+    record secret-result {
+        request: request-id,
+        %result: result<option<string>, error>,
+    }
+
+    record file-result {
+        request: request-id,
+        %result: result<file-output, error>,
+    }
+
+    record transfer-progress {
+        request: request-id,
+        done: u64,
+        total: option<u64>,
+    }
+
+    record forward-result {
+        request: request-id,
+        %result: result<forward, error>,
+    }
+
+    record http-head {
+        request: request-id,
+        status: u16,
+        headers: list<tuple<string, string>>,
+    }
+
+    record http-body {
+        request: request-id,
+        data: list<u8>,
+    }
+
+    record http-end {
+        request: request-id,
+        %result: result<_, error>,
+    }
+
+    record job-output {
+        job: request-id,
+        text: string,
+        /// Bytes left out before `text` because events piled up; read them with `job-read`.
+        skipped: u64,
+    }
+
+    record job-finished {
+        job: request-id,
+        exit: option<s32>,
+        duration-ms: u64,
+        /// The host kept only the last 1 MiB.
+        truncated: bool,
+        /// The user typed into the terminal while the job ran.
+        user-input: bool,
+    }
+
+    record stream-data {
+        %stream: stream-id,
+        channel: stream-channel,
+        data: list<u8>,
+    }
+
+    record stream-ended {
+        %stream: stream-id,
+        end: stream-end,
+    }
+
+    variant request-event {
+        open-result(open-result),
+        profile-picked(profile-picked),
+        file-opened(file-opened),
+        /// The file's name.
+        file-saved(text-result),
+        clipboard(text-result),
+        secret(secret-result),
+        file(file-result),
+        transfer-progress(transfer-progress),
+        forward(forward-result),
+        http-head(http-head),
+        http-body(http-body),
+        http-end(http-end),
+        job-output(job-output),
+        job-finished(job-finished),
+        stream-data(stream-data),
+        stream-end(stream-ended),
+        stream-writable(stream-id),
+        session-writable(session-id),
+        /// A session of this plugin ended while writes might be waiting.
+        session-output-closed(session-id),
+        timer(request-id),
+    }
+
+    on-event: func(event: request-event);
+}
+
+interface server-events {
+    use types.{request-id};
+
+    record http-request {
+        request: request-id,
+        /// The `id` in `contributes.http_endpoints`.
+        endpoint: string,
+        method: string,
+        /// Path and query as sent.
+        target: string,
+        headers: list<tuple<string, string>>,
+        /// `address:port` of the client.
+        peer: string,
+    }
+
+    record request-body {
+        request: request-id,
+        data: list<u8>,
+        last: bool,
+    }
+
+    variant server-event {
+        http-request(http-request),
+        http-request-body(request-body),
+        http-disconnected(request-id),
+        http-writable(request-id),
+    }
+
+    on-event: func(event: server-event);
+}

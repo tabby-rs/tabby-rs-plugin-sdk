@@ -1,0 +1,29 @@
+id = "example-process"
+name = "Example Process"
+version = "0.1.0"
+api = "1.0"
+description = "Starts programs, runs commands over SSH and opens serial ports"
+wasm = "plugin.wasm"
+capabilities = ["process", "ssh-exec", "ssh-forward", "serial"]
+process_programs = ["cat"]
+ssh_programs = ["uname"]
+
+[[contributes.commands]]
+id = "run"
+title = "Run a local program"
+
+[[contributes.commands]]
+id = "ssh"
+title = "Run a command over SSH"
+
+[[contributes.commands]]
+id = "forward"
+title = "Add and remove an SSH port forward"
+
+[[contributes.commands]]
+id = "ports"
+title = "List serial ports"
+
+[[contributes.commands]]
+id = "serial"
+title = "Open a serial port"

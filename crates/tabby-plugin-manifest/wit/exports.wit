@@ -1,0 +1,100 @@
+package tabby:plugin@1.0.0;
+
+/// Called around the plugin's life.
+interface lifecycle {
+    /// Right after the instance is created.
+    start: func();
+    /// Before the plugin is disabled, uninstalled, upgraded, or the application quits; at most
+    /// 500 ms. Not called after a crash.
+    stop: func();
+}
+
+/// Commands of `contributes.commands`.
+interface commands {
+    use types.{command-context};
+
+    /// Runs command `id` (without the plugin id) with its JSON `args`; an error is shown as a
+    /// notification.
+    run: func(id: string, args: string, context: command-context) -> result<_, string>;
+}
+
+/// Menu items that depend on where the menu opens.
+interface menus {
+    use types.{command-context};
+
+    /// `location`: `terminal`, `tab`, `toolbar-button:<command>`. Returns a JSON array of items.
+    items: func(location: string, context: command-context) -> string;
+}
+
+/// Panels of `contributes.panels`, drawn by the host from a JSON view tree.
+interface panels {
+    use types.{panel-instance};
+
+    record panel-event {
+        /// `click`, `activate`, `change`, `submit`, `toggle`, `select`, `expand`, `sort`.
+        action: string,
+        key: string,
+        /// JSON.
+        value: string,
+    }
+
+    /// `place`: `sidebar`, `tab`, `settings`. `render` is called right after.
+    open: func(instance: panel-instance, id: string, place: string, arg: string);
+    close: func(instance: panel-instance);
+    render: func(instance: panel-instance) -> string;
+    on-event: func(instance: panel-instance, event: panel-event);
+    /// The context menu of a list item or table row, a JSON array of items.
+    item-menu: func(instance: panel-instance, key: string) -> string;
+}
+
+/// Middleware rewriting output on the session thread; capability
+/// `terminal-transform`. Only the directions a plugin exports join the session pipeline.
+interface output-transform {
+    use types.{session-id};
+
+    /// Output of the session on its way to the screen.
+    from-session: func(session: session-id, data: list<u8>) -> list<u8>;
+}
+
+/// Middleware rewriting input on the session thread; capability
+/// `terminal-transform`.
+interface input-transform {
+    use types.{session-id};
+
+    /// Input on its way to the session.
+    from-terminal: func(session: session-id, data: list<u8>) -> list<u8>;
+}
+
+/// Dynamic profiles; capability `profiles-write`.
+interface profile-provider {
+    /// A JSON array of profiles of the API's schema.
+    %list: func() -> string;
+}
+
+/// The plugin's session types; callbacks of one session come in order.
+interface session-types {
+    use types.{session-id};
+
+    record open-request {
+        session: session-id,
+        key: string,
+        /// The `id` in `contributes.session_types`, without the plugin id.
+        type-id: string,
+        /// JSON: the profile's fields with defaults and secrets, or the options of `set-restore`.
+        options: string,
+        columns: u32,
+        rows: u32,
+        /// `new`, `restored`, `reconnected`.
+        reason: string,
+    }
+
+    /// An error is shown in the terminal and ends the session.
+    open: func(request: open-request) -> result<_, string>;
+    /// `source`: `user`, `broadcast`, `plugin`.
+    input: func(session: session-id, data: list<u8>, source: string);
+    resize: func(session: session-id, columns: u32, rows: u32);
+    /// The user cleared the terminal.
+    cleared: func(session: session-id);
+    /// The user disconnected or closed the tab; not called after `session-out.end`.
+    close: func(session: session-id);
+}

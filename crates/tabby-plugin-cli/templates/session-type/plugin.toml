@@ -1,0 +1,18 @@
+id = "hello-session"
+name = "Hello Session"
+version = "0.1.0"
+api = "1.0"
+description = "A terminal session run by the plugin: a small shell"
+wasm = "plugin.wasm"
+events = ["language-changed"]
+
+[[contributes.session_types]]
+id = "shell"
+name = "Hello shell"
+description = "prompt"
+
+[[contributes.session_types.fields]]
+key = "prompt"
+title = "Prompt"
+type = "string"
+default = "hello> "

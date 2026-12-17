@@ -1,0 +1,24 @@
+id = "example-network"
+name = "Example Network"
+version = "0.1.0"
+api = "1.0"
+description = "Sends HTTP requests and TCP connections and answers on a local HTTP endpoint"
+wasm = "plugin.wasm"
+capabilities = ["network", "http-server"]
+network_hosts = ["api.example.com"]
+
+[[contributes.commands]]
+id = "fetch"
+title = "Fetch from the API"
+
+[[contributes.commands]]
+id = "tcp"
+title = "Open a TCP connection"
+
+[[contributes.commands]]
+id = "status"
+title = "Show the endpoint's status"
+
+[[contributes.http_endpoints]]
+id = "status"
+default_port = 17890

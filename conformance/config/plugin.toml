@@ -1,0 +1,65 @@
+# Conformance of plugin-api.md 2.1 (settings): reading and writing them, `settings-changed`, the
+# folders and files of the settings; 2.2 (secrets).
+id = "conformance-config"
+name = "Conformance: settings"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of the plugin settings and secrets"
+wasm = "plugin.wasm"
+events = ["settings-changed"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"
+
+[[contributes.settings]]
+key = "greeting"
+title = "Greeting"
+type = "string"
+default = "hi"
+
+[[contributes.settings]]
+key = "count"
+title = "Count"
+type = "number"
+default = 3
+
+[[contributes.settings]]
+key = "loud"
+title = "Loud"
+type = "bool"
+default = false
+
+[[contributes.settings]]
+key = "mode"
+title = "Mode"
+type = "enum"
+options = ["fast", "slow"]
+default = "fast"
+
+[[contributes.settings]]
+key = "tags"
+title = "Tags"
+type = "list"
+default = ["a"]
+
+[[contributes.settings]]
+key = "accent"
+title = "Accent"
+type = "color"
+default = "#ff0000"
+
+[[contributes.settings]]
+key = "folder"
+title = "Folder"
+type = "folder"
+
+[[contributes.settings]]
+key = "token"
+title = "Token"
+type = "secret"
+
+[[contributes.settings]]
+key = "file"
+title = "File"
+type = "file"

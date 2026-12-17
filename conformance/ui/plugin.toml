@@ -1,0 +1,50 @@
+# Conformance of plugin-api.md 3 (commands, toolbar, menus, status bar, panels, notifications,
+# clipboard, dialogs, links, application state) and 4 (attention marks, session color schemes).
+id = "conformance-ui"
+name = "Conformance: interface"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of commands, panels and the other interface functions"
+wasm = "plugin.wasm"
+capabilities = ["notify", "clipboard-read", "clipboard-write", "sessions"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"
+
+[[contributes.commands]]
+id = "echo"
+title = "Echo the context"
+
+[[contributes.commands]]
+id = "fail"
+title = "Fail"
+
+[[contributes.status_bar]]
+id = "state"
+text = "Conformance"
+command = "echo"
+
+[[contributes.toolbar_buttons]]
+command = "echo"
+title = "Echo"
+
+[[contributes.toolbar_buttons]]
+command = "case"
+title = "Cases"
+menu = true
+
+[[contributes.panels]]
+id = "side"
+title = "Side"
+place = "sidebar"
+
+[[contributes.panels]]
+id = "tab"
+title = "Tab"
+place = "tab"
+
+[[contributes.panels]]
+id = "settings"
+title = "Settings"
+place = "settings"

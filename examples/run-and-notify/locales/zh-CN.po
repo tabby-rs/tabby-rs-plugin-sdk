@@ -1,0 +1,52 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "Runs a command in the focused terminal and notifies when it ends"
+msgstr "在聚焦的终端中运行命令，结束时通知"
+
+#: plugin.toml
+msgid "Run the command and notify"
+msgstr "运行命令并通知"
+
+#: plugin.toml
+msgid "Command"
+msgstr "命令"
+
+#: plugin.toml
+msgid "Notify only after (seconds)"
+msgstr "运行超过（秒）才通知"
+
+#: src/lib.rs
+msgid "No terminal is focused"
+msgstr "没有聚焦的终端"
+
+#: src/lib.rs
+msgid "A command is already running"
+msgstr "已有命令在运行"
+
+#: src/lib.rs
+msgid "The terminal has no shell integration"
+msgstr "该终端没有 shell 集成"
+
+#: src/lib.rs
+msgid "{command}: {seconds} s"
+msgstr "{command}：{seconds} 秒"
+
+#: src/lib.rs
+msgid "{command} succeeded"
+msgstr "{command} 成功"
+
+#: src/lib.rs
+msgid "{command} failed ({code})"
+msgstr "{command} 失败（{code}）"
+
+#: src/lib.rs
+msgid "{command} was stopped"
+msgstr "{command} 被中止"
+
+#: src/lib.rs
+msgid "{lines, plural, one {# line} other {# lines}} in {seconds} s"
+msgstr "{lines} 行，用时 {seconds} 秒"

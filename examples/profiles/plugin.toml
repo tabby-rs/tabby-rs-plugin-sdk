@@ -1,0 +1,19 @@
+id = "example-profiles"
+name = "Example Profiles"
+version = "0.1.0"
+api = "1.0"
+description = "Reads profiles, writes one, and offers dynamic ones"
+wasm = "plugin.wasm"
+capabilities = ["profiles", "profiles-write"]
+
+[[contributes.commands]]
+id = "list"
+title = "List the profiles"
+
+[[contributes.commands]]
+id = "add"
+title = "Add a profile"
+
+[[contributes.profiles]]
+name = "Example shell"
+type = "local"

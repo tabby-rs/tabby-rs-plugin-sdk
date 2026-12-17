@@ -1,0 +1,18 @@
+id = "example-session-type"
+name = "Example Session Type"
+version = "0.1.0"
+api = "1.0"
+description = "A terminal whose session the plugin runs: an echo shell"
+wasm = "plugin.wasm"
+
+[[contributes.session_types]]
+id = "echo"
+name = "Example echo"
+description = "prompt"
+connectable = true
+
+[[contributes.session_types.fields]]
+key = "prompt"
+title = "Prompt"
+type = "string"
+default = "echo> "

@@ -1,0 +1,30 @@
+id = "hello-command"
+name = "Hello Command"
+version = "0.1.0"
+api = "1.0"
+description = "Greets the focused session and pastes the clipboard in capitals"
+wasm = "plugin.wasm"
+capabilities = ["notify", "clipboard-read", "terminal-write"]
+
+[[contributes.commands]]
+id = "greet"
+title = "Greet the session"
+
+[[contributes.commands]]
+id = "paste-upper"
+title = "Paste in capitals"
+
+[[contributes.hotkeys]]
+command = "paste-upper"
+keys = ["ctrl-shift-u"]
+
+[[contributes.context_menu]]
+command = "paste-upper"
+label = "Paste in capitals"
+context = "terminal"
+
+[[contributes.settings]]
+key = "greeting"
+title = "Greeting"
+type = "string"
+default = "Hello"

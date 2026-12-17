@@ -1,0 +1,13 @@
+# Variant manifest with wildcard `*` (public addresses only) for network_hosts conformance.
+id = "conformance-net"
+name = "Conformance: network (star)"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of wildcard network_hosts"
+wasm = "plugin.wasm"
+capabilities = ["network"]
+network_hosts = ["*"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"

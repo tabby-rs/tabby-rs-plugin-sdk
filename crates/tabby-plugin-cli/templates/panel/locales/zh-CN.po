@@ -1,0 +1,20 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "A sidebar listing the open sessions"
+msgstr "列出已打开会话的侧栏"
+
+#: plugin.toml
+msgid "Sessions"
+msgstr "会话"
+
+#: src/lib.rs
+msgid "Filter"
+msgstr "过滤"
+
+#: src/lib.rs
+msgid "No sessions"
+msgstr "没有会话"

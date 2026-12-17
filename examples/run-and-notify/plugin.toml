@@ -1,0 +1,27 @@
+id = "run-and-notify"
+name = "Run and Notify"
+version = "0.1.0"
+api = "1.0"
+description = "Runs a command in the focused terminal and notifies when it ends"
+wasm = "plugin.wasm"
+capabilities = ["terminal-write", "notify"]
+
+[[contributes.commands]]
+id = "run"
+title = "Run the command and notify"
+
+[[contributes.status_bar]]
+id = "job"
+text = ""
+
+[[contributes.settings]]
+key = "command"
+title = "Command"
+type = "string"
+default = "make"
+
+[[contributes.settings]]
+key = "notify-after"
+title = "Notify only after (seconds)"
+type = "number"
+default = 0

@@ -1,0 +1,25 @@
+id = "example-terminal"
+name = "Example Terminal"
+version = "0.1.0"
+api = "1.0"
+description = "Reads a terminal, watches its output and runs a command in it"
+wasm = "plugin.wasm"
+capabilities = ["terminal-read", "terminal-write"]
+
+[[contributes.commands]]
+id = "read"
+title = "Read the focused terminal"
+
+[[contributes.commands]]
+id = "watch"
+title = "Watch the focused terminal's output"
+
+[[contributes.commands]]
+id = "run"
+title = "Run a command in the focused terminal"
+
+[[contributes.settings]]
+key = "command"
+title = "Command"
+type = "string"
+default = "printf 'hello from the example\\n'"

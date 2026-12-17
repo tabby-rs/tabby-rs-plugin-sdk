@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "Says hello in the interface language"
+msgstr "用界面语言问好"
+
+#: plugin.toml
+msgid "Greet"
+msgstr "问好"
+
+#: src/lib.rs
+msgid "World"
+msgstr "世界"
+
+#: src/lib.rs
+msgid "Hello, {name}!"
+msgstr "你好，{name}！"
+
+#: src/lib.rs
+msgid "{count, plural, one {# greeting} other {# greetings}}"
+msgstr "共 {count} 条问候"
+
+#: src/lib.rs
+msgctxt "moment"
+msgid "Morning"
+msgstr "早上好"

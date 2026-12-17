@@ -1,0 +1,16 @@
+[package]
+name = "tabby-plugin-test"
+description = "Mock host of the Tabby RS plugin SDK: run a plugin's logic with cargo test"
+workspace = "../.."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["wasm", "development-tools::testing"]
+
+[dependencies]
+tabby-plugin.workspace = true
+tabby-plugin-manifest.workspace = true
+serde_json.workspace = true

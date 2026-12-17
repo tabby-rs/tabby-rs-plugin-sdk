@@ -1,0 +1,44 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "A terminal session run by the plugin: a small shell"
+msgstr "由插件运行的终端会话：一个小 shell"
+
+#: plugin.toml src/lib.rs
+msgid "Hello shell"
+msgstr "问候 Shell"
+
+#: plugin.toml
+msgid "Prompt"
+msgstr "提示符"
+
+#: src/lib.rs
+msgid "Commands: help, echo <text>, wait <ms>, exit"
+msgstr "命令：help、echo <文本>、wait <毫秒>、exit"
+
+#: src/lib.rs
+msgid "waited {ms} ms"
+msgstr "已等待 {ms} 毫秒"
+
+#: src/lib.rs
+msgid "Bye"
+msgstr "再见"
+
+#: src/lib.rs
+msgid "unknown command {command}"
+msgstr "未知命令 {command}"
+
+#: src/lib.rs
+msgid "Type help for the commands."
+msgstr "输入 help 查看命令。"
+
+#: src/lib.rs
+msgid "Restored after a restart."
+msgstr "重启后已恢复。"
+
+#: src/lib.rs
+msgid "Reconnected after the plugin restarted."
+msgstr "插件重启后已重新连接。"

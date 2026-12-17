@@ -1,0 +1,40 @@
+# The plugin of the mock host's own tests.
+id = "probe"
+name = "Probe"
+version = "0.1.0"
+api = "1.0"
+wasm = "plugin.wasm"
+capabilities = ["notify", "clipboard-read", "sessions", "terminal-read", "terminal-write", "process", "files", "network", "http-server", "background", "profiles", "profiles-write"]
+process_programs = ["echo"]
+network_hosts = ["example.com"]
+events = ["session-opened"]
+
+[[contributes.commands]]
+id = "run"
+title = "Run a scenario"
+
+[[contributes.panels]]
+id = "counter"
+title = "Counter"
+place = "sidebar"
+
+[[contributes.http_endpoints]]
+id = "api"
+default_port = 7777
+
+[[contributes.settings]]
+key = "greeting"
+title = "Greeting"
+type = "string"
+default = "Hello"
+
+[[contributes.settings]]
+key = "max-lines"
+title = "Most lines"
+type = "number"
+default = 3
+
+[[contributes.settings]]
+key = "token"
+title = "Token"
+type = "secret"

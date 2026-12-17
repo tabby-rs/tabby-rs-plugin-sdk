@@ -1,0 +1,32 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "Greets the focused session and pastes the clipboard in capitals"
+msgstr "问候聚焦的会话，把剪贴板内容转成大写后粘贴"
+
+#: plugin.toml
+msgid "Greet the session"
+msgstr "问候会话"
+
+#: plugin.toml
+msgid "Paste in capitals"
+msgstr "大写粘贴"
+
+#: plugin.toml
+msgid "Greeting"
+msgstr "问候语"
+
+#: src/lib.rs
+msgid "nobody"
+msgstr "无人"
+
+#: src/lib.rs
+msgid "{greeting}, {title}!"
+msgstr "{greeting}，{title}！"
+
+#: src/lib.rs
+msgid "No terminal is focused"
+msgstr "没有聚焦的终端"

@@ -1,0 +1,23 @@
+id = "example-files"
+name = "Example Files"
+version = "0.1.0"
+api = "1.0"
+description = "Reads and writes files here and over SFTP"
+wasm = "plugin.wasm"
+capabilities = ["files", "sftp"]
+
+[[contributes.commands]]
+id = "list"
+title = "List a folder"
+
+[[contributes.commands]]
+id = "read"
+title = "Read a file"
+
+[[contributes.commands]]
+id = "write"
+title = "Write a file"
+
+[[contributes.commands]]
+id = "transfer"
+title = "Copy a file to the SSH session"

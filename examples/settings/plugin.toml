@@ -1,0 +1,43 @@
+id = "example-settings"
+name = "Example Settings"
+version = "0.1.0"
+api = "1.0"
+description = "Typed settings, a secret and the settings-changed event"
+wasm = "plugin.wasm"
+events = ["settings-changed"]
+
+[[contributes.commands]]
+id = "show"
+title = "Show the settings"
+
+[[contributes.commands]]
+id = "save-token"
+title = "Save a token"
+
+[[contributes.commands]]
+id = "read-token"
+title = "Read the token"
+
+[[contributes.settings]]
+key = "greeting"
+title = "Greeting"
+type = "string"
+default = "Hello"
+
+[[contributes.settings]]
+key = "count"
+title = "Count"
+type = "number"
+default = 3
+
+[[contributes.settings]]
+key = "mode"
+title = "Mode"
+type = "enum"
+options = ["fast", "slow"]
+default = "fast"
+
+[[contributes.settings]]
+key = "token"
+title = "Token"
+type = "secret"

@@ -1,0 +1,14 @@
+[package]
+name = "hello-middleware"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tabby-plugin.workspace = true
+
+[dev-dependencies]
+tabby-plugin-test.workspace = true

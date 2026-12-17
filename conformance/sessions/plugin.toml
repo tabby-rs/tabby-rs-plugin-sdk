@@ -1,0 +1,20 @@
+# Conformance of sessions, terminal reads and writes, middleware and session types
+# (plugin-api.md 4, 5.1–5.3, 5.6, 6.3–6.5).
+id = "conformance-sessions"
+name = "Conformance: sessions"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of sessions, terminals, middleware and session types"
+wasm = "plugin.wasm"
+capabilities = ["sessions", "terminal-read", "terminal-write", "terminal-transform"]
+observe = "all"
+events = ["session-opened", "session-changed", "session-closed", "session-bell"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"
+
+[[contributes.session_types]]
+id = "echo"
+name = "Echo"
+profile = false

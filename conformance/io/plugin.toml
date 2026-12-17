@@ -1,0 +1,26 @@
+# Conformance of profiles, processes, SSH, serial ports, streams and files (plugin-api.md 6.1,
+# 6.2, 7, 8).
+id = "conformance-io"
+name = "Conformance: processes, files, profiles"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of processes, SSH, serial ports, streams, files and profiles"
+wasm = "plugin.wasm"
+capabilities = ["profiles", "profiles-write", "process", "ssh-exec", "ssh-forward", "serial", "files", "sftp"]
+process_programs = ["cat", "count", "stall", "exit3"]
+ssh_programs = ["uname"]
+events = ["profiles-changed", "forwards-changed"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"
+
+[[contributes.session_types]]
+id = "piped"
+name = "Piped"
+profile = false
+
+[[contributes.profiles]]
+name = "Static"
+type = "local"
+options = { command = "bash" }

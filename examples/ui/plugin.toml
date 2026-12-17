@@ -1,0 +1,51 @@
+id = "example-ui"
+name = "Example Interface"
+version = "0.1.0"
+api = "1.0"
+description = "Commands, notifications, clipboard, a status bar item and a panel"
+wasm = "plugin.wasm"
+capabilities = ["notify", "clipboard-read", "clipboard-write"]
+
+[[contributes.commands]]
+id = "notify"
+title = "Notify"
+
+[[contributes.commands]]
+id = "clicked"
+title = "The notification was clicked"
+
+[[contributes.commands]]
+id = "copy"
+title = "Copy the clipboard in capitals"
+
+[[contributes.commands]]
+id = "docs"
+title = "Open the documentation"
+
+[[contributes.commands]]
+id = "status"
+title = "Set the status bar"
+
+[[contributes.commands]]
+id = "panel"
+title = "Open the panel"
+
+[[contributes.toolbar_buttons]]
+command = "status"
+title = "Example status"
+weight = 1
+
+[[contributes.context_menu]]
+command = "status"
+label = "Set the status bar"
+context = "terminal"
+
+[[contributes.status_bar]]
+id = "state"
+text = "Example"
+command = "status"
+
+[[contributes.panels]]
+id = "hello"
+title = "Example panel"
+place = "sidebar"

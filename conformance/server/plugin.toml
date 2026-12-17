@@ -1,0 +1,19 @@
+# Conformance of local HTTP endpoints and app.keep-alive (plugin-api.md 3.10, 9.3, 12.2).
+id = "conformance-server"
+name = "Conformance: HTTP server & keep-alive"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of local HTTP endpoints and app.keep-alive"
+wasm = "plugin.wasm"
+activate = "on-demand"
+capabilities = ["http-server", "background"]
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"
+
+[[contributes.http_endpoints]]
+id = "api"
+default_port = 18080
+allowed_origins = ["https://allowed.example.test"]
+max_body = 4096

@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Language: en-US\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "Says hello in the interface language"
+msgstr "Says hello in the interface language"
+
+#: plugin.toml
+msgid "Greet"
+msgstr "Greet"
+
+#: src/lib.rs
+msgid "World"
+msgstr "World"
+
+#: src/lib.rs
+msgid "Hello, {name}!"
+msgstr "Hello, {name}!"
+
+#: src/lib.rs
+msgid "{count, plural, one {# greeting} other {# greetings}}"
+msgstr "{count, plural, one {# greeting} other {# greetings}}"
+
+#: src/lib.rs
+msgctxt "moment"
+msgid "Morning"
+msgstr "Morning"

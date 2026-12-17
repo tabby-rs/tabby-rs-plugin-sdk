@@ -1,0 +1,11 @@
+# The plugin of plugin.toml without any capability, for case `denied`.
+id = "conformance-capabilities"
+name = "Conformance: capabilities"
+version = "1.0.0"
+api = "1.0"
+description = "Conformance tests of capabilities and unavailable host functions"
+wasm = "plugin.wasm"
+
+[[contributes.commands]]
+id = "case"
+title = "Run a conformance case"

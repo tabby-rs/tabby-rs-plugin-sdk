@@ -1,0 +1,28 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#: plugin.toml
+msgid "Highlights a word in the output of every terminal"
+msgstr "在所有终端的输出中高亮一个词"
+
+#: plugin.toml
+msgid "Toggle highlighting"
+msgstr "切换高亮"
+
+#: plugin.toml
+msgid "Highlight"
+msgstr "高亮"
+
+#: plugin.toml
+msgid "Word to highlight"
+msgstr "要高亮的词"
+
+#: src/lib.rs
+msgid "Highlight: on"
+msgstr "高亮：开"
+
+#: src/lib.rs
+msgid "Highlight: off"
+msgstr "高亮：关"

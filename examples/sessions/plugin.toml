@@ -1,0 +1,20 @@
+id = "example-sessions"
+name = "Example Sessions"
+version = "0.1.0"
+api = "1.0"
+description = "Lists sessions, opens a background shell and follows session events"
+wasm = "plugin.wasm"
+capabilities = ["sessions"]
+events = ["session-opened", "session-closed", "session-changed"]
+
+[[contributes.commands]]
+id = "list"
+title = "List the sessions"
+
+[[contributes.commands]]
+id = "background"
+title = "Open a background shell"
+
+[[contributes.commands]]
+id = "rename"
+title = "Rename the focused session"

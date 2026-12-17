@@ -1,0 +1,11 @@
+msgid ""
+msgstr ""
+"Language: zh-CN\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count} 行"
+
+msgctxt "menu"
+msgid "Open"
+msgstr "打开"

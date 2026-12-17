@@ -1,0 +1,22 @@
+[package]
+name = "tabby-plugin-manifest"
+description = "plugin.toml, the API catalog, .po translations, the plugin registry and index of Tabby RS plugins, for the SDK's tools"
+workspace = "../.."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+readme.workspace = true
+keywords.workspace = true
+categories = ["wasm", "parser-implementations"]
+
+[dependencies]
+serde.workspace = true
+semver = { workspace = true, features = ["serde"] }
+toml.workspace = true
+
+thiserror = "2"
+url = "2"
+
+[dev-dependencies]
+serde_json.workspace = true

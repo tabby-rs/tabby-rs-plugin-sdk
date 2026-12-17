@@ -1,0 +1,25 @@
+id = "hello-middleware"
+name = "Hello Middleware"
+version = "0.1.0"
+api = "1.0"
+description = "Highlights a word in the output of every terminal"
+wasm = "plugin.wasm"
+activate = "startup"
+capabilities = ["terminal-transform"]
+events = ["settings-changed", "language-changed"]
+
+[[contributes.commands]]
+id = "toggle"
+title = "Toggle highlighting"
+
+[[contributes.status_bar]]
+id = "state"
+text = "Highlight"
+command = "toggle"
+alignment = "right"
+
+[[contributes.settings]]
+key = "word"
+title = "Word to highlight"
+type = "string"
+default = "error"

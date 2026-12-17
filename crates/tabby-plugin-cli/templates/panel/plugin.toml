@@ -1,0 +1,13 @@
+id = "hello-panel"
+name = "Hello Panel"
+version = "0.1.0"
+api = "1.0"
+description = "A sidebar listing the open sessions"
+wasm = "plugin.wasm"
+capabilities = ["sessions"]
+events = ["session-opened", "session-closed", "session-changed"]
+
+[[contributes.panels]]
+id = "sessions"
+title = "Sessions"
+place = "sidebar"
