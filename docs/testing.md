@@ -133,7 +133,7 @@ assert_eq!(h.host().logs(), [(Level::Info, "slept 50 ms".to_string())]);
 - `fail_next("ui.clipboard-read", Error::new(ErrorCode::Locked, "locked"))` makes the next call of that host function fail, to test the plugin's error paths
 - A host function without its capability returns `denied`: leave a capability out of the manifest, or remove it for the test, to assert that the plugin handles the error
 - The mock host enforces the limits on streams, requests, timers, panels and the like. `panel_render` applies the host's view tree parsing limits; redraw requests are merged by virtual time, and the test calls `panel_render` explicitly to get the view
-- A native export call over 500 ms is reported as an error after it returns; this does not interrupt execution as in Wasm, and time spent in mock host functions is not measured or deducted
+- Export calls have no time limit, as in the real host; the real host's not-responding watchdog (api.md 12.4) is not simulated
 - Translations: after `set_language("zh-CN")`, `t!` uses `locales/zh-CN.po` from the host's folder; a missing text falls back to `en-US.po`, then to the msgid
 
 The mock host verifies the plugin's logic and its contract with the host interfaces; it does not replace the real host. Component linking, permission confirmation, the UI and terminal behavior are covered by the conformance tests ([`conformance/`](../conformance)) and the application's end-to-end tests

@@ -28,8 +28,8 @@ tabby-plugin new command my-plugin
 
 - The plugin id is the folder name, or `--id`; it is also the crate name, prefixed with `plugin-` when it starts with a digit and suffixed with `-plugin` when it is a Rust keyword
 - The display name comes from the id (`my-plugin` → `My Plugin`), or `--name`
-- The project depends on `tabby-plugin` and `tabby-plugin-test` from crates.io, at the version of the CLI (such as `tabby-plugin = "1.0.0"`)
-- With `--sdk <SDK folder>` the dependencies also get a relative `path` to a local SDK; install the CLI from the same folder with `cargo install --path <SDK folder>/crates/tabby-plugin-cli --locked`
+- The project depends on `tabby-plugin` and `tabby-plugin-test` from crates.io at the SDK version of the last released plugin API (such as `tabby-plugin = "1.0.0"`), and its `api` is that API
+- With `--sdk <SDK folder>` the dependencies are those of the local SDK, with a relative `path`, and `api` is the API of that SDK; install the CLI from the same folder with `cargo install --path <SDK folder>/crates/tabby-plugin-cli --locked`
 
 Templates:
 
@@ -206,4 +206,4 @@ Writes `dist/<id>-<version>.tar.gz` and prints its SHA-256; install it in Tabby 
 - [i18n.md](i18n.md): translation files, the template and checks
 - [packaging.md](packaging.md): packaging and installing
 - [publish.md](publish.md): publishing to the plugin index
-- [api.md](api.md): plugin API 1.0 reference
+- [api.md](api.md): plugin API 1.1 reference

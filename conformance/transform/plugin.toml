@@ -3,7 +3,7 @@
 id = "conformance-transform"
 name = "Conformance: middleware"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of middleware activation"
 wasm = "plugin.wasm"
 activate = "on-demand"

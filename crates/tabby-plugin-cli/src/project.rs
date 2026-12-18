@@ -99,7 +99,8 @@ impl Project {
             .as_array()
             .into_iter()
             .flatten()
-            .find(|p| p["manifest_path"].as_str().is_some_and(|m| Path::new(m) == manifest_path))
+            // Both canonical: on Windows `canonicalize` gives a `\\?\` path, cargo a plain one.
+            .find(|p| p["manifest_path"].as_str().is_some_and(|m| Path::new(m).canonicalize().is_ok_and(|m| m == manifest_path)))
             .context("the folder's crate is not in cargo metadata")?;
         let name = package["targets"]
             .as_array()

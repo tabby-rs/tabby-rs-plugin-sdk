@@ -1,7 +1,7 @@
 id = "example-terminal"
 name = "Example Terminal"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Reads a terminal, watches its output and runs a command in it"
 wasm = "plugin.wasm"
 capabilities = ["terminal-read", "terminal-write"]

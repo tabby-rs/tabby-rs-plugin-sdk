@@ -1,7 +1,7 @@
 id = "hello-http"
 name = "Hello HTTP"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "A local HTTP API: list the sessions, show notifications"
 wasm = "plugin.wasm"
 activate = "startup"

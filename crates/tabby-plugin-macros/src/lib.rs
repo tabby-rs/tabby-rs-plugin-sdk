@@ -187,7 +187,7 @@ fn expand_plugin(attr: TokenStream2, item: &mut ItemImpl) -> syn::Result<TokenSt
     let self_ty = &item.self_ty;
     let calls = exports.iter().map(|export| {
         let snake = export.replace('-', "_");
-        let mac = format_ident!("__export_tabby_plugin_{}_1_0_0_cabi", snake);
+        let mac = format_ident!("__export_tabby_plugin_{}_{}_cabi", snake, catalog::WIT_VERSION.replace('.', "_"));
         let module = format_ident!("{}", snake);
         quote! {
             ::tabby_plugin::#mac!(__TabbyPluginExports with_types_in ::tabby_plugin::__private::bindings::exports::tabby::plugin::#module);
@@ -344,9 +344,9 @@ mod tests {
         let (resolve, world) = wit_parser::decoding::decode_world(&section).unwrap();
         let world = &resolve.worlds[world];
         let exports: Vec<String> = world.exports.keys().map(|k| resolve.name_world_key(k)).collect();
-        assert_eq!(exports, ["tabby:plugin/commands@1.0.0", "tabby:plugin/request-events@1.0.0"]);
+        assert_eq!(exports, ["tabby:plugin/commands@1.1.0", "tabby:plugin/request-events@1.1.0"]);
         let imports: Vec<String> = world.imports.keys().map(|k| resolve.name_world_key(k)).collect();
-        assert!(imports.contains(&"tabby:plugin/terminal@1.0.0".to_string()), "{imports:?}");
+        assert!(imports.contains(&"tabby:plugin/terminal@1.1.0".to_string()), "{imports:?}");
     }
 
     #[test]

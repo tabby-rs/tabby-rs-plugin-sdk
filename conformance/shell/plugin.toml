@@ -3,7 +3,7 @@
 id = "conformance-shell"
 name = "Conformance: shell integration"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of the shell integration, terminal.run and background sessions"
 wasm = "plugin.wasm"
 capabilities = ["sessions", "terminal-read", "terminal-write"]

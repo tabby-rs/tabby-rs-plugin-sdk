@@ -3,7 +3,7 @@
 id = "conformance-ui"
 name = "Conformance: interface"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of commands, panels and the other interface functions"
 wasm = "plugin.wasm"
 capabilities = ["notify", "clipboard-read", "clipboard-write", "sessions"]

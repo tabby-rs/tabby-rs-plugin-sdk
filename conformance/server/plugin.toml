@@ -2,7 +2,7 @@
 id = "conformance-server"
 name = "Conformance: HTTP server & keep-alive"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of local HTTP endpoints and app.keep-alive"
 wasm = "plugin.wasm"
 activate = "on-demand"

@@ -179,6 +179,7 @@ mod tests {
             (format!("{head}{setting}title = \"S\"\ntype = \"secret\"\ndefault = \"s\""), "Secret has no default"),
             (format!("{head}{setting}title = \"S\"\ntype = \"color\"\ndefault = \"red\""), "does not match type Color"),
             (format!("{head}{setting}title = \" \"\ntype = \"string\""), "title must not be empty"),
+            (format!("{head}{setting}title = \"S\"\ntype = \"string\"\nsection = \"Advanced\""), "section needs api 1.1 or later"),
             (head.to_string() + "[[contributes.hotkeys]]\naction = \"next-tab\"\nkeys = [\" \"]", "keys must not be empty"),
             (head.to_string() + "wasm = \"p.wasm\"\n[[contributes.session_types]]\nid = \"s\"\nname = \"S\"\nquick_connect = true", "quick_connect requires description"),
             (head.to_string() + "capabilities = [\"http-server\"]\nwasm = \"p.wasm\"\n[[contributes.http_endpoints]]\nid = \"h\"\ndefault_port = 0\nallowed_origins = [\"*\"]", "default_port must not be 0"),
@@ -286,7 +287,7 @@ mod tests {
             report.errors,
             [
                 "the component has export foo:bar/baz@1.0.0, which is not of the plugin API 1.x",
-                "the component exports tabby:plugin/decorator@1.0.0, which plugins do not export",
+                "the component exports tabby:plugin/decorator@1.1.0, which plugins do not export",
             ]
         );
         // The API interface the manifest needs is missing; an export nothing calls is a warning.

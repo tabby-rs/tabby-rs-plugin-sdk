@@ -1,7 +1,7 @@
 id = "example-i18n"
 name = "Example i18n"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Says hello in the interface language"
 wasm = "plugin.wasm"
 

@@ -80,11 +80,16 @@ async fn redirect_case(base: String) -> Check {
 }
 
 async fn cancel_case(base: String) -> Check {
-    // 1. Cancel before response head arrives.
+    // 1. Cancel before response head arrives. `/ready` answers once the server read the
+    //    `/hang-head` request, so the cancel cannot close it before it reached the server.
     let req = Fetch::start(HttpRequest::get(format!("{base}/hang-head")).timeout(30_000, 30_000))
         .map_err(|e| format!("start hang-head: {e}"))?;
     let id = req.id();
-    timers::sleep(50).await.map_err(|e| format!("sleep: {e}"))?;
+    let ready = net::fetch(HttpRequest::get(format!("{base}/ready")).timeout(30_000, 30_000))
+        .await
+        .map_err(|e| format!("GET /ready: {e}"))?;
+    ensure!(ready.status == 200, "GET /ready status: {}", ready.status);
+    let _ = ready.body.bytes().await.map_err(|e| format!("ready body: {e}"))?;
     net::cancel(id);
     expect_code("cancel before head", req.await.map(|_| ()), ErrorCode::Cancelled)?;
 

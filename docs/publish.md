@@ -76,8 +76,10 @@ When the plugin declares `process`, `ssh-exec` or `files`, or a wildcard in `net
 
 ## In Tabby RS
 
-- Available shows a plugin's highest version whose plugin API the application supports, that is not yanked and not blocked
-- After startup the application reads the index once in the background; when installed plugins have newer versions, a notification lists them; clicking it opens the Installed tab of Settings → Plugins
+- Available shows a plugin's highest version whose plugin API the application supports, whose `app` requirement the application version meets, that is not yanked and not blocked. A plugin API newer than the last released one (see [api.md](api.md) 1.2) counts as supported only in development builds of Tabby RS or with `TABBY_PLUGIN_API_UNRELEASED=1`, so versions declaring it are not offered to users before that API is released
+- After startup the application reads the index once in the background; when installed plugins have newer versions of that kind, a notification lists them; clicking it opens the Installed tab of Settings → Plugins
+- With "Update plugins automatically" on (the default), every time the index is read the application installs, without asking, the newer version of each installed plugin that declares no capability, `network_hosts`, `process_programs` or `ssh_programs` entry the installed version does not, then lists the updated plugins in a notification. A version declaring more is only listed in the notification above and waits for the user to upgrade and confirm. Plugins whose "Update automatically" is off, and plugins in a development folder, are not updated
+- The Versions list of an installed plugin shows every version in the index, with the reason a version cannot be installed; installing a version from it, older ones included, turns off "Update automatically" for that plugin
 - Plugins the maintainers list in `official.toml` show an Official badge
 - Plugins or versions the maintainers list in `blocked.toml` are not installed from the index; an installed copy is disabled at once, cannot be enabled again, and shows Blocked with the reason
 
@@ -94,6 +96,7 @@ tabby-plugin registry index <registry dir> --out <dir> [--key <secret key file |
 ```
 
 - Against `--base`, `check` also reports the changes of `official.toml` and `blocked.toml`. A missing `registry/`, `official.toml` or `blocked.toml` counts as empty
+- `index.json` lists every registered version with the `api`, `app` (left out when the package's `plugin.toml` has none), capabilities, `network_hosts`, `process_programs` and `ssh_programs` of its `plugin.toml`
 - Package addresses are `https://`; `http://` is accepted only for loopback addresses, for a local test server
 - The exit status is 1 when there are errors
 - `tabby-plugin registry --help` describes the options

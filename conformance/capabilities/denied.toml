@@ -2,7 +2,7 @@
 id = "conformance-capabilities"
 name = "Conformance: capabilities"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of capabilities and unavailable host functions"
 wasm = "plugin.wasm"
 

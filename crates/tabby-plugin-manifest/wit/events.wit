@@ -1,4 +1,4 @@
-package tabby:plugin@1.0.0;
+package tabby:plugin@1.1.0;
 
 /// Events, one interface per group. Broadcast groups reach plugins that
 /// declare the kinds in the manifest's `events`; request results reach the plugin that asked.

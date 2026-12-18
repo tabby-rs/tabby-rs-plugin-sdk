@@ -1,7 +1,7 @@
 id = "example-profiles"
 name = "Example Profiles"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Reads profiles, writes one, and offers dynamic ones"
 wasm = "plugin.wasm"
 capabilities = ["profiles", "profiles-write"]

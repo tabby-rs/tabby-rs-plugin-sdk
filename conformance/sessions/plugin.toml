@@ -3,7 +3,7 @@
 id = "conformance-sessions"
 name = "Conformance: sessions"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of sessions, terminals, middleware and session types"
 wasm = "plugin.wasm"
 capabilities = ["sessions", "terminal-read", "terminal-write", "terminal-transform"]

@@ -330,11 +330,11 @@ fn exports_only_the_methods_written() {
     assert_eq!(
         Probe::__exports(),
         [
-            "tabby:plugin/commands@1.0.0",
-            "tabby:plugin/panels@1.0.0",
-            "tabby:plugin/request-events@1.0.0",
-            "tabby:plugin/server-events@1.0.0",
-            "tabby:plugin/session-events@1.0.0",
+            "tabby:plugin/commands@1.1.0",
+            "tabby:plugin/panels@1.1.0",
+            "tabby:plugin/request-events@1.1.0",
+            "tabby:plugin/server-events@1.1.0",
+            "tabby:plugin/session-events@1.1.0",
         ]
     );
     let h = harness();

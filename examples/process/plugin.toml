@@ -1,7 +1,7 @@
 id = "example-process"
 name = "Example Process"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Starts programs, runs commands over SSH and opens serial ports"
 wasm = "plugin.wasm"
 capabilities = ["process", "ssh-exec", "ssh-forward", "serial"]

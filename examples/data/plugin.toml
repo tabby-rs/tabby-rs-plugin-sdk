@@ -1,7 +1,7 @@
 id = "example-data"
 name = "Example Data"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Uses timers, the log, events and the application state"
 wasm = "plugin.wasm"
 events = ["session-focused"]

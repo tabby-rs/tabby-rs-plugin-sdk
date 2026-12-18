@@ -12,7 +12,8 @@
 //!     "official": true,
 //!     "translations": { "zh-CN": { "description": "…" } },
 //!     "versions": [{
-//!       "version": "1.0.0", "api": "1.0", "url": "packages/highlight/highlight-1.0.0.tar.gz",
+//!       "version": "1.0.0", "api": "1.0", "app": ">=0.3.0",
+//!       "url": "packages/highlight/highlight-1.0.0.tar.gz",
 //!       "sha256": "…", "size": 12345, "yanked": false, "capabilities": ["terminal-transform"],
 //!       "network_hosts": [], "process_programs": [], "ssh_programs": []
 //!     }]
@@ -23,7 +24,9 @@
 //! Every registered version is listed, packages at [`package_path`] relative to the index.
 //! `repository` is the registry's; the name, description and other details of a plugin are those
 //! of the manifest of its latest version that is not yanked; `translations` holds, by language
-//! code, that version's description in the language, from its `locales/<code>.po`.
+//! code, that version's description in the language, from its `locales/<code>.po`. A version's
+//! `api`, `app` (left out when the manifest has none), capabilities and hosts are those of its
+//! manifest. Readers skip fields they do not know.
 
 use std::collections::BTreeMap;
 
@@ -83,6 +86,9 @@ pub struct IndexVersion {
     pub version: semver::Version,
     /// The manifest's API (`1.0`).
     pub api: String,
+    /// The manifest's `app`, the application versions the plugin runs on.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub app: Option<semver::VersionReq>,
     /// The package, relative to the index.
     pub url: String,
     /// Lowercase hex SHA-256 of the package.
@@ -127,6 +133,7 @@ impl IndexPlugin {
             .map(|p| IndexVersion {
                 version: p.version.version.clone(),
                 api: p.manifest.api.clone(),
+                app: p.manifest.app.clone(),
                 url: package_path(&entry.id, &p.version.version),
                 sha256: p.version.sha256.clone(),
                 size: p.version.size,
@@ -191,7 +198,7 @@ mod tests {
             "[[versions]]\nversion = \"1.0.0\"\nurl = \"https://h/1\"\nsha256 = \"aa\"\nsize = 1\n",
         ))
         .unwrap();
-        let (old, new) = (manifest("1.0.0", "capabilities = [\"network\"]\nnetwork_hosts = [\"a.com\"]"), manifest("1.1.0", "process_programs = [\"git\"]\ncapabilities = [\"process\"]"));
+        let (old, new) = (manifest("1.0.0", "capabilities = [\"network\"]\nnetwork_hosts = [\"a.com\"]"), manifest("1.1.0", "app = \">=0.4.0\"\nprocess_programs = [\"git\"]\ncapabilities = [\"process\"]"));
         let locales = BTreeMap::from([
             ("zh-CN".to_string(), "msgid \"Does things\"\nmsgstr \"做事\"\n".to_string()),
             ("en-US".to_string(), "msgid \"Does things\"\nmsgstr \"Does things well\"\n".to_string()),
@@ -218,6 +225,7 @@ mod tests {
         );
         assert_eq!((plugin.versions[0].sha256.as_str(), plugin.versions[0].size), ("aa", 1));
         assert_eq!(plugin.versions[1].process_programs, ["git"]);
+        assert_eq!((plugin.versions[0].app.as_ref(), plugin.versions[1].app.as_ref().map(ToString::to_string)), (None, Some(">=0.4.0".into())));
         assert_eq!(plugin.versions[0].network_hosts, ["a.com"]);
 
         let index = Index { format: FORMAT, generated: "2026-12-17T08:00:00Z".into(), blocked: Vec::new(), plugins: vec![plugin] };
@@ -225,6 +233,26 @@ mod tests {
         assert_eq!(json["format"], 2);
         assert_eq!(json["plugins"][0]["official"], true);
         assert_eq!(json["plugins"][0]["versions"][0]["yanked"], false);
+        // `app` is written only when the manifest has one.
+        assert!(json["plugins"][0]["versions"][0].get("app").is_none());
+        assert_eq!(json["plugins"][0]["versions"][1]["app"], ">=0.4.0");
         assert_eq!(serde_json::from_value::<Index>(json).unwrap(), index);
+    }
+
+    /// Readers skip the fields they do not know, the way readers before `app` (Tabby RS 0.3.0)
+    /// read an index with it; an index without `app` reads as having no requirement.
+    #[test]
+    fn unknown_fields_are_skipped() {
+        let json = r#"{"format": 2, "generated": "2026-12-17T08:00:00Z", "future": 1, "plugins": [
+            {"id": "demo", "name": "Demo", "repository": "https://github.com/o/demo", "future": {"a": 1},
+             "versions": [
+                {"version": "1.0.0", "api": "1.0", "url": "a.tar.gz", "sha256": "aa", "size": 1, "future": [1]},
+                {"version": "1.1.0", "api": "1.0", "app": ">=0.4.0", "url": "b.tar.gz", "sha256": "bb", "size": 2}
+             ]}
+        ]}"#;
+        let index: Index = serde_json::from_str(json).unwrap();
+        let versions = &index.plugins[0].versions;
+        assert!(versions[0].app.is_none());
+        assert_eq!(versions[1].app.as_ref().unwrap().to_string(), ">=0.4.0");
     }
 }

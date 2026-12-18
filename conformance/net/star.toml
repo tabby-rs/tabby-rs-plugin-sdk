@@ -2,7 +2,7 @@
 id = "conformance-net"
 name = "Conformance: network (star)"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of wildcard network_hosts"
 wasm = "plugin.wasm"
 capabilities = ["network"]

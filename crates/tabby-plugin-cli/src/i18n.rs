@@ -15,7 +15,8 @@
 //!
 //! The texts: the manifest's description, command and toolbar titles, menu labels, status bar
 //! texts, settings' titles, descriptions and options, session types' names and their fields',
-//! panel titles (not the plugin name, which is not translated); in the `.rs` files, the string
+//! panel titles, the `section` titles of settings, endpoints and panels (not the plugin name,
+//! which is not translated); in the `.rs` files, the string
 //! literal of `t!("…")`, `t!(context: "…", "…")` and `msgid!("…")`.
 
 use std::collections::{BTreeSet, HashMap};
@@ -72,6 +73,9 @@ pub fn texts(dir: &Path, manifest: &Manifest) -> Result<Texts> {
             for option in &s.options {
                 texts.add(None, option, place);
             }
+            if let Some(section) = &s.section {
+                texts.add(None, section, place);
+            }
         }
     };
     c.commands.iter().for_each(|x| texts.add(None, &x.title, place));
@@ -84,6 +88,8 @@ pub fn texts(dir: &Path, manifest: &Manifest) -> Result<Texts> {
         settings(&mut texts, &kind.fields);
     }
     c.panels.iter().for_each(|x| texts.add(None, &x.title, place));
+    c.http_endpoints.iter().filter_map(|x| x.section.as_ref()).for_each(|x| texts.add(None, x, place));
+    c.panels.iter().filter_map(|x| x.section.as_ref()).for_each(|x| texts.add(None, x, place));
     let mut files = Vec::new();
     let src = dir.join("src");
     if src.is_dir() {

@@ -1,8 +1,8 @@
-# Tabby RS Plugin API 1.0 reference
+# Tabby RS Plugin API 1.1 reference
 
-The interfaces of plugin API 1.0, by area: what each does, its functions, the capability it needs and the rules the host applies
+The interfaces of plugin API 1.1, by area: what each does, its functions, the capability it needs and the rules the host applies. What 1.1 adds to 1.0 is marked "(1.1)"
 
-- A plugin is a WebAssembly component that imports the host interfaces (`tabby:plugin@1.0.0`) and exports the interfaces it implements
+- A plugin is a WebAssembly component that imports the host interfaces (`tabby:plugin@1.1.0`) and exports the interfaces it implements
 - The WIT files in `crates/tabby-plugin-manifest/wit/` are the authoritative signatures; the signatures here are summaries. Conventions for types and errors are in 1.4
 
 ## Overview
@@ -52,7 +52,7 @@ observe = "all"                    # see 5.2
 network_hosts = ["api.example.com"]  # network targets, see 12.2
 process_programs = ["docker"]        # programs process may start, "*" allowed
 ssh_programs = ["docker"]            # programs ssh-exec may run, "*" allowed
-memory_mib = 64                    # memory limit, default 64, at most 256
+memory_mib = 64                    # memory limit, default 64, at most 1024
 wasm = "plugin.wasm"
 
 [meta]                             # for display, any keys: icon, categories, screenshots, homepage
@@ -65,12 +65,14 @@ title = "Log this terminal"
 - Unknown top-level fields are errors; `[meta]` takes any key
 - The manifest file name is `plugin.toml`
 - Ids in `contributes` do not include the plugin id; the host builds the full name: `<plugin id>.<id>` for commands, status bar items and panels, `<plugin id>:<id>` for session types
-- `id`, `name`, `version` and `api` are required. `id` is 1-64 characters of `[a-z0-9-]` starting with a letter or digit. `app` is an optional application version requirement, `activate` defaults to `on-demand`, `memory_mib` defaults to 64 and ranges over 1-256
+- `id`, `name`, `version` and `api` are required. `id` is 1-64 characters of `[a-z0-9-]` starting with a letter or digit. `app` is an optional application version requirement, `activate` defaults to `on-demand`, `memory_mib` defaults to 64 and ranges over 1-1024
 - `events` declares the broadcasts to receive, `observe` the way of subscribing to output, and `capabilities` with the three target lists limit what calls may reach (see 5.2, 10.4, 12.2)
 
 ### 1.2 Versions
 
-- The host loads plugins whose `api` is 1.x. Within 1.x, versions only add interfaces and functions and never change existing types, so 1.x components need no rebuild (extension rules in 1.4)
+- The host loads plugins whose `api` is 1.x up to the API it supports (1.1). Within 1.x, versions only add interfaces and functions and never change existing types, so 1.x components need no rebuild (extension rules in 1.4): a component built for `tabby:plugin@1.0.0` runs on a 1.1 host
+- `api` must be the version of the WIT package the component was built with (`tabby-plugin check`); a manifest field added in a later 1.x (such as `section`, 2.1) needs that `api`
+- An API the host supports but whose SDK is not released yet (above the released API, `RELEASED_API` of `tabby-plugin-manifest`) runs only in development builds of the application, or with the environment variable `TABBY_PLUGIN_API_UNRELEASED=1`. Otherwise the plugin does not load, Installed saying "needs plugin API <version>, not released in this version", and the plugin index does not offer versions of that API for installing or upgrading. The changes not released yet are listed in `PENDING_CHANGES.md` of the SDK
 - On load the host checks `api` and the manifest against the component's actual imports and exports; on a mismatch it refuses to load the plugin and says why under Installed
 - A plugin exports only the interfaces it uses; the host looks exports up one by one and does not call missing ones. A component that imports a function returning a `request-id` or `stream-id` without exporting `request-events` is refused
 
@@ -138,13 +140,14 @@ title = "Log this terminal"
 
 | Interface | Purpose | Capability |
 |---|---|---|
-| `[[contributes.settings]]` | Declares settings: `key`, `title`, `type`, `description`, `default`, `options` | — |
+| `[[contributes.settings]]` | Declares settings: `key`, `title`, `type`, `description`, `default`, `options`, `section` (1.1) | — |
 | `config.get-settings() -> string` | Reads the plugin's own settings (a JSON object, with defaults, without secret values) | — |
 | `config.set-settings(json) -> result<_, error>` | Replaces the plugin's own settings | — |
 | Event `settings-changed` | The user changed the settings on the settings page | — |
 
 - Setting types: `string`, `bool`, `number`, `enum` (`options` lists the values), `secret`, `folder`, `file`, `color` (`#rrggbb`), `list` (a list of strings)
 - The host draws the settings page from the declarations, in the Plugins group at the bottom of the settings navigation, sorted by English name. A plugin can add its own content with a `settings` panel (3.6), shown below the declared settings
+- `section` (1.1) groups the page under headings. Settings, local HTTP endpoints (9.3) and settings panels (3.6) without a section come first, laid out as without sections; then one heading per section, in the order the sections first appear in the settings (in declaration order), then the HTTP endpoints, then the settings panels. Under its heading a section shows its HTTP endpoints (with the keep-alive switch of 3.10 when the first endpoint is in it), its settings, then its settings panels. The heading is translated like `title` (11). A section must not be empty; it needs `api = "1.1"` or later
 - `folder` and `file` are chosen by the user on the settings page; the plugin cannot change them. In WASI a folder is mounted at `/folders/<key>`; for a file setting `/files/<key>` is a folder holding the chosen file under its own name (`/files/<key>/<file name>`). In Rust use `config::folder(key)` and `config::file(key)` for the paths
 - Values must be representable in TOML (no null)
 - `#[derive(Settings)]` checks that the struct's fields are declared in the manifest and that their types match: `bool` for `bool`, a number type the SDK supports for `number`, `Vec<String>` for `list`, `String` for the other non-secret types; each may be wrapped in `Option`
@@ -225,7 +228,7 @@ The UI a plugin draws appears only at the extension points below, each with a pl
 
 | Interface | Purpose | Capability |
 |---|---|---|
-| `[[contributes.panels]]` `id`, `title`, `place`, `icon` | Declares a panel; `place`: `sidebar` (right side of the window, one per window), `tab` (a tab of its own, one per open), `settings` (in the plugin's settings page) | — |
+| `[[contributes.panels]]` `id`, `title`, `place`, `icon` | Declares a panel; `place`: `sidebar` (right side of the window, one per window), `tab` (a tab of its own, one per open), `settings` (in the plugin's settings page); a `settings` panel can have a `section` (1.1), placed as in 2.1 | — |
 | `panel.open(id, arg) -> result<panel-instance, error>` | Opens a panel | — |
 | `panel.close(instance)` | Closes it | — |
 | `panel.invalidate(instance) -> result<_, error>` | Asks for a redraw, at most 10 times a second, requests in between merged | — |
@@ -454,7 +457,7 @@ Injection:
 | Export `input-transform.from-terminal(id, data) -> list<u8>` | Rewrites user input (before the session) | `terminal-transform` |
 | `terminal.emit(id, direction, data) -> result<_, error>` | Sends data from the plugin's own middleware stage at any time: `to-terminal` toward the screen, `to-session` toward the session | `terminal-transform` |
 
-- Called in batches on the session thread. When waiting for the instance takes over 5 ms or the call over 20 ms, the batch passes unchanged and is counted; after 5 such batches in a row the plugin's middleware is turned off and Installed says why
+- Called in batches on the session thread. When waiting for the instance takes over 5 ms or the call over 20 ms, the batch passes unchanged and is counted (a call still running then finishes in the background and its result is dropped; batches meanwhile pass unchanged and are not counted); after 5 such batches in a row the plugin's middleware is turned off and Installed says why
 - The two directions are two export interfaces, and only exported directions join the session pipeline; the middleware of several plugins is chained in the order they were enabled
 - Input source: `emit(_, to-session, _)` has source `plugin`; when `from-terminal` returns something other than its input, the batch's source becomes `plugin`
 - When a session type declares `transform = false` (6.3), other plugins' middleware is not attached to its sessions
@@ -636,7 +639,7 @@ type = "string"
 
 | Interface | Purpose | Capability |
 |---|---|---|
-| `[[contributes.http_endpoints]]` `id`, `default_port`, `allowed_origins`, `max_body` | Declares an endpoint | `http-server` |
+| `[[contributes.http_endpoints]]` `id`, `default_port`, `allowed_origins`, `max_body`, `section` (1.1) | Declares an endpoint; `section` places its controls on the settings page as in 2.1 | `http-server` |
 | Event `http-request(request, endpoint, method, target, headers, peer)` | A request arrived; `target` is the path and query as sent, `peer` the client address (`address:port`) | `http-server` |
 | Events `http-request-body(request, data, last)`, `http-disconnected(request)` | Request body chunks; the client disconnected | `http-server` |
 | `http-server.respond(request, status, headers) -> result<_, error>` | Writes the response head | `http-server` |
@@ -706,7 +709,7 @@ type = "string"
 
 | Interface | Purpose |
 |---|---|
-| `locales/<language>.po` | The plugin's translation files; titles, settings and menu texts of the manifest are translated by msgid |
+| `locales/<language>.po` | The plugin's translation files; titles, settings, settings sections and menu texts of the manifest are translated by msgid |
 | `i18n.translate(msgid, args, context) -> string` | Translates into the interface language with ICU MessageFormat (`{name}`, plural, select); falls back to `en-US.po`, then to the msgid |
 | Event `language-changed` | The interface language changed; the host redraws panels, and text the plugin set (status bar, toolbar, panel titles) must be set again |
 
@@ -755,8 +758,8 @@ type = "string"
 
 | Item | Limit |
 |---|---|
-| One call | 500 ms wall clock, not counting time in host functions (middleware: see 5.6); beyond it counts as a crash |
-| Memory | Manifest `memory_mib`, default 64, at most 256 |
+| One call | No time limit: a long call yields to other plugins every 10 ms of execution. When a call has executed for 10 s (not counting time in host functions and time waiting to continue) without returning, the plugin is marked not responding and the user is notified; Installed offers Stop, after which it counts as a crash. The mark goes when the call returns. `lifecycle.stop` has 500 ms; middleware: see 5.6 |
+| Memory | Manifest `memory_mib`, default 64, at most 1024 |
 | Pending events | 4096 or 16 MiB per plugin; output copies beyond it are dropped as in 5.2, other events beyond it count as a hung plugin, handled as a crash |
 | Notifications | 5 a second |
 | Log | 100 lines a second |

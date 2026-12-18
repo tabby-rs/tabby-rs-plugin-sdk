@@ -258,7 +258,7 @@ fn registry_index_lists_every_version_and_signs() {
     let work = work("index");
     let mut alpha_1 = Version::of(&server, "alpha", "1.0.0", &package(&manifest("alpha", "1.0.0", "capabilities = [\"network\"]\nnetwork_hosts = [\"a.example\"]"), &[]));
     alpha_1.yanked = true;
-    let alpha_2 = Version::of(&server, "alpha", "1.1.0", &package(&manifest("alpha", "1.1.0", "[meta]\nhomepage = \"https://alpha.example\""), &[("locales/zh-CN.po", "msgid \"About alpha\"\nmsgstr \"关于 alpha\"\n".as_bytes())]));
+    let alpha_2 = Version::of(&server, "alpha", "1.1.0", &package(&manifest("alpha", "1.1.0", "app = \">=0.4.0\"\n[meta]\nhomepage = \"https://alpha.example\""), &[("locales/zh-CN.po", "msgid \"About alpha\"\nmsgstr \"关于 alpha\"\n".as_bytes())]));
     let theta_bytes = package(&manifest("theta", "2.0.0", "process_programs = [\"git\"]\ncapabilities = [\"process\"]"), &[]);
     let theta = Version::of(&server, "theta", "2.0.0", &theta_bytes);
     let dir = repo(
@@ -297,6 +297,9 @@ fn registry_index_lists_every_version_and_signs() {
     assert_eq!(std::fs::read(out.join(&theta_version.url)).unwrap(), theta_bytes);
     let raw: serde_json::Value = serde_json::from_slice(&json).unwrap();
     assert_eq!(raw["plugins"][0]["versions"][1]["yanked"], false);
+    // The package's plugin.toml `app`, left out for a version without one.
+    assert_eq!(raw["plugins"][0]["versions"][1]["app"], ">=0.4.0");
+    assert!(raw["plugins"][0]["versions"][0].get("app").is_none());
     assert_eq!(raw["plugins"][1]["official"], true);
     let signature = std::fs::read_to_string(out.join("index.json.minisig")).unwrap();
     assert!(signature.lines().nth(2).unwrap().ends_with("\tfile:index.json\thashed"), "{signature}");

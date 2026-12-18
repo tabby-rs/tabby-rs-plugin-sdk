@@ -2,7 +2,7 @@
 id = "conformance-runtime"
 name = "Conformance: data and running"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of the data folder, timers, log and events"
 wasm = "plugin.wasm"
 capabilities = ["storage"]

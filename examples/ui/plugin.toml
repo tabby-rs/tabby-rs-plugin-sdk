@@ -1,7 +1,7 @@
 id = "example-ui"
 name = "Example Interface"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Commands, notifications, clipboard, a status bar item and a panel"
 wasm = "plugin.wasm"
 capabilities = ["notify", "clipboard-read", "clipboard-write"]

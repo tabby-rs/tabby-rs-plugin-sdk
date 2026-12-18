@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result, bail};
-use tabby_plugin_manifest::{MANIFEST_FILE, Manifest, valid_plugin_id};
+use tabby_plugin_manifest::{MANIFEST_FILE, Manifest, RELEASED_API, valid_plugin_id};
 
 include!(concat!(env!("OUT_DIR"), "/templates.rs"));
 
@@ -152,6 +152,10 @@ pub fn create(template: &str, dir: &Path, names: &Names, sdk: Option<&Path>) -> 
         if *path == MANIFEST_FILE {
             let escaped = toml::Value::String(names.name.clone());
             text = text.replace(&format!("name = {:?}\n", original.name), &format!("name = {escaped}\n"));
+            // Registry versions are those of the released API: declare it.
+            if sdk.is_none() {
+                text = text.replace(&format!("api = {:?}\n", original.api), &format!("api = {:?}\n", released().1));
+            }
             Manifest::parse(&text).map_err(anyhow::Error::msg)?;
         } else if *path == "Cargo.toml" {
             // The package name is the crate name, not the plugin id: no leading digit, no keyword.
@@ -194,19 +198,26 @@ fn names_list() -> String {
     names().join(", ")
 }
 
+/// The SDK version a project without a local SDK depends on and the `api` it declares: those of
+/// [`RELEASED_API`], the API whose SDK is published (this SDK's may not be yet).
+fn released() -> (String, String) {
+    let (major, minor) = RELEASED_API;
+    (format!("{major}.{minor}.0"), format!("{major}.{minor}"))
+}
+
 /// The template's `Cargo.toml` (a member of the SDK workspace) as a project of its own.
 fn standalone(text: &str, sdk: Option<&Path>) -> String {
     let mut out = String::new();
     for line in text.lines() {
         match line.split_once(".workspace = true") {
             Some((name, "")) if name.starts_with("tabby-plugin") => {
-                let version = env!("CARGO_PKG_VERSION");
                 if let Some(sdk) = sdk {
+                    let version = env!("CARGO_PKG_VERSION");
                     let path = sdk.join("crates").join(name);
                     let path = toml::Value::String(path.to_string_lossy().replace(std::path::MAIN_SEPARATOR, "/"));
                     out.push_str(&format!("{name} = {{ version = \"{version}\", path = {path} }}\n"));
                 } else {
-                    out.push_str(&format!("{name} = \"{version}\"\n"));
+                    out.push_str(&format!("{name} = \"{}\"\n", released().0));
                 }
             }
             _ => {
@@ -243,9 +254,12 @@ mod tests {
         assert!(written.contains(&dir.join("src/lib.rs")));
         let manifest = Manifest::read(&dir).unwrap();
         assert_eq!((manifest.id.as_str(), manifest.name.as_str()), ("my-tool", "My Tool"));
+        // Registry versions: the released SDK and its API.
+        let (version, api) = released();
+        assert_eq!(manifest.api, api);
         let cargo = std::fs::read_to_string(dir.join("Cargo.toml")).unwrap();
         assert!(cargo.contains("name = \"my-tool\""), "{cargo}");
-        assert!(cargo.contains(&format!("tabby-plugin = {:?}", env!("CARGO_PKG_VERSION"))), "{cargo}");
+        assert!(cargo.contains(&format!("tabby-plugin = {version:?}")), "{cargo}");
         assert!(!cargo.contains("path ="), "{cargo}");
         assert!(cargo.ends_with("[workspace]\n"), "{cargo}");
         let source = std::fs::read_to_string(dir.join("src/lib.rs")).unwrap();
@@ -294,6 +308,9 @@ mod tests {
         }
         create("command", &project, &names, Some(&dir)).unwrap();
         assert_eq!(Manifest::read(&project).unwrap().name, names.name);
+        // A local SDK: its version and API.
+        let (major, minor) = tabby_plugin_manifest::API_VERSION;
+        assert_eq!(Manifest::read(&project).unwrap().api, format!("{major}.{minor}"));
         let cargo = std::fs::read_to_string(project.join("Cargo.toml")).unwrap();
         assert!(cargo.contains("path = \"../crates/tabby-plugin\""), "{cargo}");
         std::fs::remove_dir_all(&dir).unwrap();

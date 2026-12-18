@@ -68,7 +68,7 @@ tabby-plugin new command ../my-plugin --sdk .
 
 - [Getting started](https://github.com/tabby-rs/tabby-rs-plugin-sdk/blob/HEAD/docs/getting-started.md): templates, writing, building, testing and running a plugin
 - [Concepts](https://github.com/tabby-rs/tabby-rs-plugin-sdk/blob/HEAD/docs/concepts.md): manifest, permissions, lifecycle, async model and events, errors
-- [Plugin API 1.0 reference](https://github.com/tabby-rs/tabby-rs-plugin-sdk/blob/HEAD/docs/api.md)
+- [Plugin API reference](https://github.com/tabby-rs/tabby-rs-plugin-sdk/blob/HEAD/docs/api.md)
 - [Testing](https://github.com/tabby-rs/tabby-rs-plugin-sdk/blob/HEAD/docs/testing.md): the mock host
 - [Translations](https://github.com/tabby-rs/tabby-rs-plugin-sdk/blob/HEAD/docs/i18n.md)
 - [Packaging](https://github.com/tabby-rs/tabby-rs-plugin-sdk/blob/HEAD/docs/packaging.md)

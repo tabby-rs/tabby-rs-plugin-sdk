@@ -1,7 +1,7 @@
 id = "hello-session"
 name = "Hello Session"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "A terminal session run by the plugin: a small shell"
 wasm = "plugin.wasm"
 events = ["language-changed"]

@@ -1,7 +1,7 @@
 id = "example-session-type"
 name = "Example Session Type"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "A terminal whose session the plugin runs: an echo shell"
 wasm = "plugin.wasm"
 

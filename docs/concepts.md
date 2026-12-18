@@ -23,7 +23,7 @@ observe = "all"                 # a copy of every session's output; needs termin
 network_hosts = ["api.example.com"]
 process_programs = ["git"]
 ssh_programs = ["uname"]
-memory_mib = 64                 # 1-256, default 64
+memory_mib = 64                 # 1-1024, default 64
 wasm = "plugin.wasm"            # the component; a purely declarative plugin (color schemes, themes, hotkeys only) has none
 
 [meta]                          # for display, any keys: icon, categories, screenshots, homepage
@@ -89,7 +89,7 @@ Enabling a plugin confirms all its capabilities that need consent at once (in th
 | `activate = "startup"` | Created after the application's first frame; plugins declaring `terminal-transform` always start this way |
 | After creation | The export `lifecycle.start()` is called (`Plugin::start` in the SDK) |
 | Before disable, uninstall, upgrade or quit | `lifecycle.stop()` is called (`Plugin::stop`), for at most 500 ms, to save state; not called after a crash |
-| Crash (trap, timeout, out of memory) | The instance is dropped; the settings page shows "Crashed: <reason>" with Restart; terminals of the plugin's session types show why they ended; background sessions stay and keep their owner |
+| Crash (trap, out of memory, stopped by the user while not responding) | The instance is dropped; the settings page shows "Crashed: <reason>" with Restart; terminals of the plugin's session types show why they ended; background sessions stay and keep their owner |
 
 - The instance lives from creation on, and methods get `&'static self`; keep state in `Cell` and `RefCell`, and tasks can hold the instance
 - Calls are serialized: exports of one plugin never run concurrently. A waiting task yields the instance, so other calls proceed
@@ -102,7 +102,7 @@ Enabling a plugin confirms all its capabilities that need consent at once (in th
 - A synchronous return from a write only means the host accepted it; the outcome shows in the corresponding event
 - Functions that wait for IO or the user return a `request-id`, which the SDK wraps as `async`: `config::secret`, `clipboard::read`, `files::read`, `net::fetch`, `timers::sleep` and others. `await` them in a task started with `spawn`; the exported function returns as soon as every task waits, and tasks continue when their events arrive
 - Streamed results also implement `futures_core::Stream`: `Response { status, headers, body }` of `net::fetch` reads the body chunk by chunk, `terminal::run` returns `Job { output, finished }`, `sessions::open` returns the `Opening` stream of states, and processes, TCP and serial ports are `ByteStream`
-- Each call into the plugin has a wall-clock limit of 500 ms, not counting time spent in host functions; split long computations with `yield_now().await`
+- Calls have no time limit. Each plugin runs as its own task, so a long computation does not hold up other plugins: every 10 ms of execution the call yields and continues when its turn comes. Waiting WASI calls (sleeping, reading files) yield too. A call that has executed for 10 s without returning, not counting time in host functions, marks the plugin as not responding: the user is notified and can stop it from the settings page, which counts as a crash; the mark goes when the call returns. Events of the same plugin wait while it computes, so split long work with `yield_now().await` to let them in
 
 Events are grouped into export interfaces, and a plugin exports only those it handles:
 
@@ -143,7 +143,7 @@ Functions that can fail return `Error { code, message }`; the SDK maps `code` to
 
 ## Limits
 
-The main limits the host enforces (the full table is in [api.md](api.md) 12.4): 500 ms per call; memory set by `memory_mib`; 4096 pending events or 16 MiB per plugin; 5 notifications and 100 log lines a second; 16 panels, each redrawn at most 10 times a second; 16 streams at a time; 64 requests in progress; 64 timers; 16 background sessions; 16 finished jobs kept; 256 secrets. A call over a limit returns `limit`; too many pending events count as a hung plugin
+The main limits the host enforces (the full table is in [api.md](api.md) 12.4): no time limit per call, but a call executing for 10 s marks the plugin as not responding; memory set by `memory_mib` (at most 1024 MiB); 4096 pending events or 16 MiB per plugin; 5 notifications and 100 log lines a second; 16 panels, each redrawn at most 10 times a second; 16 streams at a time; 64 requests in progress; 64 timers; 16 background sessions; 16 finished jobs kept; 256 secrets. A call over a limit returns `limit`; too many pending events count as a hung plugin
 
 ## SDK and interfaces
 

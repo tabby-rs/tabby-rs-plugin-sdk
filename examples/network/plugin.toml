@@ -1,7 +1,7 @@
 id = "example-network"
 name = "Example Network"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Sends HTTP requests and TCP connections and answers on a local HTTP endpoint"
 wasm = "plugin.wasm"
 capabilities = ["network", "http-server"]

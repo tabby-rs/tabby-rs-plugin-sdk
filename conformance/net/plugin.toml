@@ -2,7 +2,7 @@
 id = "conformance-net"
 name = "Conformance: network"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of net.fetch, net.cancel and network_hosts"
 wasm = "plugin.wasm"
 capabilities = ["network"]

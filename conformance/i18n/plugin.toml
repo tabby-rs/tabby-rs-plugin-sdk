@@ -2,7 +2,7 @@
 id = "conformance-i18n"
 name = "Conformance: translations"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of translations"
 wasm = "plugin.wasm"
 events = ["language-changed"]

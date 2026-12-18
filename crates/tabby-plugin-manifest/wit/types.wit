@@ -1,4 +1,4 @@
-package tabby:plugin@1.0.0;
+package tabby:plugin@1.1.0;
 
 /// Types shared by the interfaces. Extension rules for 1.x: records the host
 /// returns are complete in 1.0, values that grow are strings, options a plugin passes are resources.

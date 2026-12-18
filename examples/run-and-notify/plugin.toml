@@ -1,7 +1,7 @@
 id = "run-and-notify"
 name = "Run and Notify"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Runs a command in the focused terminal and notifies when it ends"
 wasm = "plugin.wasm"
 capabilities = ["terminal-write", "notify"]

@@ -2,7 +2,7 @@
 id = "probe"
 name = "Probe"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 wasm = "plugin.wasm"
 capabilities = ["notify", "clipboard-read", "sessions", "terminal-read", "terminal-write", "process", "files", "network", "http-server", "background", "profiles", "profiles-write"]
 process_programs = ["echo"]

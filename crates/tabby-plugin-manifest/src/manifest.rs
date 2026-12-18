@@ -9,13 +9,21 @@ use serde::{Deserialize, Serialize};
 /// File name of the manifest inside a plugin folder.
 pub const MANIFEST_FILE: &str = "plugin.toml";
 
-/// The plugin API this host implements, `(major, minor)`: plugins of the same major and a minor
-/// not above it load.
-pub const API_VERSION: (u64, u64) = (1, 0);
+/// The plugin API this SDK and the host implement, `(major, minor)`: plugins of the same major and
+/// a minor not above it load.
+pub const API_VERSION: (u64, u64) = (1, 1);
+
+/// The highest plugin API released. A plugin declaring a higher one ([`Manifest::unreleased_api`])
+/// loads only in development builds of the host or with `TABBY_PLUGIN_API_UNRELEASED=1`, and the
+/// plugin index does not offer it; a release raises it to [`API_VERSION`] (`PENDING_CHANGES.md`).
+pub const RELEASED_API: (u64, u64) = (1, 1);
+
+/// The API that first has `section` in `contributes`.
+const SECTION_API: (u64, u64) = (1, 1);
 
 /// `memory_mib` without the field, and its largest value.
 pub const DEFAULT_MEMORY_MIB: u32 = 64;
-pub const MAX_MEMORY_MIB: u32 = 256;
+pub const MAX_MEMORY_MIB: u32 = 1024;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -292,6 +300,9 @@ pub struct SettingDecl {
     pub default: Option<toml::Value>,
     #[serde(default)]
     pub options: Vec<String>,
+    /// The title of the settings page part it is shown in (API 1.1); only in the plugin settings.
+    #[serde(default)]
+    pub section: Option<String>,
 }
 
 /// A terminal the plugin provides.
@@ -337,6 +348,9 @@ pub struct HttpEndpointDecl {
     /// Largest request head and body, 1 MiB without it.
     #[serde(default)]
     pub max_body: Option<u64>,
+    /// The title of the settings page part its controls are shown in (API 1.1).
+    #[serde(default)]
+    pub section: Option<String>,
 }
 
 /// The full name of a command, status bar item or panel `id` of plugin `plugin`.
@@ -446,12 +460,20 @@ impl Manifest {
         parse_api(&self.api).is_some_and(|(m, n)| m == major && n <= minor)
     }
 
-    /// Why this host cannot run the plugin: an `api` other than 1.x up to [`API_VERSION`], or an
-    /// `app` requirement `app_version` does not meet.
-    pub fn incompatibility(&self, app_version: &semver::Version) -> Option<String> {
-        let (major, minor) = API_VERSION;
+    /// Whether the manifest's `api` is one this host supports but not released yet: above
+    /// [`RELEASED_API`].
+    pub fn unreleased_api(&self) -> bool {
+        self.supports_api() && parse_api(&self.api).is_some_and(|api| api > RELEASED_API)
+    }
+
+    /// Why this host cannot run the plugin: an `api` other than 1.x up to [`API_VERSION`], one
+    /// above [`RELEASED_API`] unless `unreleased` (the host allows unreleased APIs), or an `app`
+    /// requirement `app_version` does not meet.
+    pub fn incompatibility(&self, app_version: &semver::Version, unreleased: bool) -> Option<String> {
+        let (major, minor) = if unreleased { API_VERSION } else { RELEASED_API };
         match parse_api(&self.api) {
             Some((m, n)) if m == major && n <= minor => {}
+            _ if self.unreleased_api() => return Some(format!("needs plugin API {}, not released in this version", self.api)),
             _ => return Some(format!("needs plugin API {}; this version supports {major}.{minor}", self.api)),
         }
         match &self.app {
@@ -705,7 +727,35 @@ impl Manifest {
                 }
             }
         }
+        check_sections(self, &mut errors);
         errors
+    }
+}
+
+/// `section` of the settings, the endpoints and the settings panels: not empty, only on settings
+/// panels, only with an `api` of 1.1 or later.
+fn check_sections(manifest: &Manifest, errors: &mut Vec<String>) {
+    let c = &manifest.contributes;
+    let sections = c
+        .settings
+        .iter()
+        .map(|s| (format!("settings.{}", s.key), &s.section))
+        .chain(c.http_endpoints.iter().map(|e| (format!("http_endpoints.{}", e.id), &e.section)))
+        .chain(c.panels.iter().map(|p| (format!("panels.{}", p.id), &p.section)))
+        .filter_map(|(field, section)| Some((field, section.as_deref()?)));
+    let mut any = false;
+    for (field, section) in sections {
+        any = true;
+        if section.trim().is_empty() {
+            errors.push(format!("{field}: section must not be empty"));
+        }
+    }
+    for p in c.panels.iter().filter(|p| p.section.is_some() && p.place != PanelPlace::Settings) {
+        errors.push(format!("panels.{}: section is only allowed with place = \"settings\"", p.id));
+    }
+    if any && parse_api(&manifest.api).is_some_and(|api| api < SECTION_API) {
+        let (major, minor) = SECTION_API;
+        errors.push(format!("section needs api {major}.{minor} or later"));
     }
 }
 
@@ -761,6 +811,9 @@ fn check_settings(field: &str, settings: &[SettingDecl], fields: bool, errors: &
             errors.push(format!("{field}.{}: {:?} is only allowed in the plugin settings", s.key, s.kind));
         } else if let Some(problem) = check_setting(s) {
             errors.push(format!("{field}.{}: {problem}", s.key));
+        }
+        if fields && s.section.is_some() {
+            errors.push(format!("{field}.{}: section is only allowed in the plugin settings", s.key));
         }
     }
 }
@@ -862,6 +915,9 @@ pub struct PanelDecl {
     pub place: PanelPlace,
     #[serde(default)]
     pub icon: Option<PathBuf>,
+    /// The title of the settings page part it is shown in (API 1.1); only with `place = "settings"`.
+    #[serde(default)]
+    pub section: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -928,6 +984,19 @@ mod tests {
     use super::*;
 
     #[test]
+    fn memory_mib_ranges_over_1_to_1024() {
+        let head = "id = \"p\"\nname = \"P\"\nversion = \"1.0.0\"\napi = \"1.0\"\n";
+        let errors = |mib: u32| Manifest::parse(&format!("{head}memory_mib = {mib}\n")).unwrap().validate(|_, _| true);
+        for ok in [1, 512, MAX_MEMORY_MIB] {
+            assert!(errors(ok).is_empty(), "{ok}: {:?}", errors(ok));
+        }
+        for bad in [0, 1025] {
+            assert_eq!(errors(bad), [format!("memory_mib {bad} must be 1-1024")]);
+        }
+        assert_eq!(Manifest::parse(&format!("{head}memory_mib = 512\n")).unwrap().memory_bytes(), 512 << 20);
+    }
+
+    #[test]
     fn http_endpoint_origins_must_be_complete() {
         for good in ["http://localhost:3000", "https://example.com", "https://*.example.com:8443", "http://[::1]:3000", "*"] {
             assert!(valid_origin(good), "{good}");
@@ -952,5 +1021,65 @@ mod tests {
         // A list is a plugin setting; only the profile editor's fields keep to its types.
         let setting = Manifest::parse(&fields("[[contributes.settings]]")).unwrap();
         assert!(setting.validate(|_, _| true).is_empty());
+    }
+
+    const SECTIONS: &str = r#"
+wasm = "plugin.wasm"
+capabilities = ["http-server"]
+
+[[contributes.settings]]
+key = "a"
+title = "A"
+type = "bool"
+section = "Models"
+
+[[contributes.http_endpoints]]
+id = "mcp"
+default_port = 4567
+section = "MCP"
+
+[[contributes.panels]]
+id = "providers"
+title = "Providers"
+place = "settings"
+section = "Models"
+"#;
+
+    fn with_api(api: &str, rest: &str) -> Manifest {
+        Manifest::parse(&format!("id = \"p\"\nname = \"P\"\nversion = \"1.0.0\"\napi = \"{api}\"\n{rest}")).unwrap()
+    }
+
+    #[test]
+    fn sections_need_api_1_1() {
+        let m = with_api("1.1", SECTIONS);
+        assert_eq!(m.validate(|_, _| true), Vec::<String>::new());
+        assert_eq!(m.contributes.settings[0].section.as_deref(), Some("Models"));
+        assert_eq!(m.contributes.http_endpoints[0].section.as_deref(), Some("MCP"));
+        assert_eq!(m.contributes.panels[0].section.as_deref(), Some("Models"));
+        assert_eq!(with_api("1.0", SECTIONS).validate(|_, _| true), ["section needs api 1.1 or later"]);
+        let bad = SECTIONS.replace("place = \"settings\"", "place = \"sidebar\"").replace("section = \"MCP\"", "section = \" \"");
+        assert_eq!(
+            with_api("1.1", &bad).validate(|_, _| true),
+            ["http_endpoints.mcp: section must not be empty", "panels.providers: section is only allowed with place = \"settings\""]
+        );
+        let field = "wasm = \"plugin.wasm\"\n[[contributes.session_types]]\nid = \"s\"\nname = \"S\"\n[[contributes.session_types.fields]]\nkey = \"h\"\ntitle = \"H\"\ntype = \"string\"\nsection = \"X\"\n";
+        assert_eq!(with_api("1.1", field).validate(|_, _| true), ["session_types.s.fields.h: section is only allowed in the plugin settings"]);
+    }
+
+    #[test]
+    fn unreleased_api_loads_only_when_allowed() {
+        let v = semver::Version::new(0, 2, 0);
+        let released = format!("{}.{}", RELEASED_API.0, RELEASED_API.1);
+        let latest = format!("{}.{}", API_VERSION.0, API_VERSION.1);
+        assert!(!with_api(&released, "").unreleased_api());
+        assert_eq!(with_api(&released, "").incompatibility(&v, false), None);
+        let m = with_api(&latest, "");
+        assert_eq!(m.unreleased_api(), API_VERSION > RELEASED_API);
+        assert_eq!(m.incompatibility(&v, true), None);
+        if API_VERSION > RELEASED_API {
+            assert_eq!(m.incompatibility(&v, false).unwrap(), format!("needs plugin API {latest}, not released in this version"));
+        }
+        assert!(with_api("1.9", "").incompatibility(&v, true).unwrap().contains(&format!("this version supports {latest}")));
+        assert!(!with_api("2.0", "").unreleased_api());
     }
 }

@@ -1,7 +1,7 @@
 id = "hello-middleware"
 name = "Hello Middleware"
 version = "0.1.0"
-api = "1.0"
+api = "1.1"
 description = "Highlights a word in the output of every terminal"
 wasm = "plugin.wasm"
 activate = "startup"

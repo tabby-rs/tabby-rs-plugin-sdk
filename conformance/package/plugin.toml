@@ -3,7 +3,7 @@
 id = "conformance-package"
 name = "Conformance: plugin package"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 app = ">=0.2.0"
 description = "Conformance tests of the plugin package"
 authors = ["Tabby RS"]

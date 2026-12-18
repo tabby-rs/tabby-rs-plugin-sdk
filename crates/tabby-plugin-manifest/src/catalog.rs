@@ -5,9 +5,9 @@
 /// The WIT package of the API.
 pub const PACKAGE: &str = "tabby:plugin";
 /// The API version of the WIT package.
-pub const WIT_VERSION: &str = "1.0.0";
+pub const WIT_VERSION: &str = "1.1.0";
 
-/// The full name of interface `name` of the API: `tabby:plugin/commands@1.0.0`.
+/// The full name of interface `name` of the API: `tabby:plugin/commands@1.1.0`.
 pub fn interface_name(name: &str) -> String {
     format!("{PACKAGE}/{name}@{WIT_VERSION}")
 }

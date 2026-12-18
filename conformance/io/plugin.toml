@@ -3,7 +3,7 @@
 id = "conformance-io"
 name = "Conformance: processes, files, profiles"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of processes, SSH, serial ports, streams, files and profiles"
 wasm = "plugin.wasm"
 capabilities = ["profiles", "profiles-write", "process", "ssh-exec", "ssh-forward", "serial", "files", "sftp"]

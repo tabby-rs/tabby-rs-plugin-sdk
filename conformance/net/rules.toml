@@ -2,7 +2,7 @@
 id = "conformance-net"
 name = "Conformance: network (rules)"
 version = "1.0.0"
-api = "1.0"
+api = "1.1"
 description = "Conformance tests of network_hosts matching rules"
 wasm = "plugin.wasm"
 capabilities = ["network"]
